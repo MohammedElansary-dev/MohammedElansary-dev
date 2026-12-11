@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92 34" width="92" height="34" role="img" aria-label="Profile">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 36" width="150" height="36" role="img" aria-label="Profile">
   <defs>
     <clipPath id="tab-clip-profile-dark">
-      <path d="M 1 7 Q 1 1 7 1 L 85 1 Q 91 1 91 7 L 91 33 L 1 33 Z" />
+      <path d="M 1 7 Q 1 1 7 1 L 141 1 Q 147 1 147 7 L 147 35 L 1 35 Z" />
     </clipPath>
   </defs>
   <g clip-path="url(#tab-clip-profile-dark)">
-    <rect x="0" y="0" width="92" height="34" fill="#0b0f0d" />
-    <rect x="1" y="30" width="90" height="3" fill="#33c481" />
-    <text x="46.0" y="21" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700" fill="#33c481">Profile</text>
+    <rect x="1" y="0" width="146" height="36" fill="#0b0f0d" />
+    <rect x="1" y="32" width="146" height="3" fill="#33c481" />
+    <text x="74.0" y="22" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="700" fill="#33c481">Profile</text>
   </g>
-  <path d="M 1 7 Q 1 1 7 1 L 85 1 Q 91 1 91 7 L 91 33 L 1 33 Z" fill="none" stroke="#1c2420" stroke-width="1.2" />
+  <path d="M 1 7 Q 1 1 7 1 L 141 1 Q 147 1 147 7 L 147 35 L 1 35 Z" fill="none" stroke="#1c2420" stroke-width="1.2" />
 </svg>

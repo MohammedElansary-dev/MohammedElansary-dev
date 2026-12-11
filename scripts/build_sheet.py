@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime
 import html
+import json
 import os
 from pathlib import Path
 import sys
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT_DIR = SCRIPT_DIR.parent
+META_PATH = ROOT_DIR / "data" / "profile_meta.json"
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
@@ -96,6 +99,112 @@ PALETTES: dict[str, dict[str, str]] = {
     },
 }
 
+HEATMAP_LEVELS: dict[str, dict[str, str]] = {
+    "light": {
+        "NONE": "#f3f5f4",
+        "FIRST_QUARTILE": "#ccebd7",
+        "SECOND_QUARTILE": "#76c893",
+        "THIRD_QUARTILE": "#2e9e5b",
+        "FOURTH_QUARTILE": "#107c41",
+    },
+    "dark": {
+        "NONE": "#121915",
+        "FIRST_QUARTILE": "#0e4429",
+        "SECOND_QUARTILE": "#006d32",
+        "THIRD_QUARTILE": "#26a641",
+        "FOURTH_QUARTILE": "#33c481",
+    },
+}
+
+LEVEL_ORDER = [
+    "NONE",
+    "FIRST_QUARTILE",
+    "SECOND_QUARTILE",
+    "THIRD_QUARTILE",
+    "FOURTH_QUARTILE",
+]
+
+
+def fetch_extended_data(username: str, token: str | None) -> dict:
+    """Fetch public profile data plus total repo count (with metadata fallback) and 365d calendar."""
+    data = fetch_github_data(username, token)
+
+    private_repos = 0
+    if META_PATH.exists():
+        try:
+            meta = json.loads(META_PATH.read_text(encoding="utf-8"))
+            private_repos = max(0, int(meta.get("private_repos", 0)))
+        except Exception:
+            private_repos = 0
+
+    if token:
+        try:
+            viewer_q = json.dumps(
+                {"query": "query { viewer { login repositories(ownerAffiliations: OWNER) { totalCount } } }"}
+            ).encode("utf-8")
+            viewer_res = api_request("https://api.github.com/graphql", token, data=viewer_q)
+            if isinstance(viewer_res, dict):
+                viewer = viewer_res.get("data", {}).get("viewer") or {}
+                if str(viewer.get("login", "")).lower() == username.lower():
+                    total_count = int(viewer["repositories"]["totalCount"])
+                    private_repos = max(0, total_count - int(data["public_repos"]))
+                    META_PATH.parent.mkdir(parents=True, exist_ok=True)
+                    META_PATH.write_text(
+                        json.dumps({"private_repos": private_repos}, indent=2) + "\n",
+                        encoding="utf-8",
+                    )
+        except Exception:
+            pass
+
+    data["private_repos"] = private_repos
+    data["total_repos"] = int(data["public_repos"]) + private_repos
+
+    # Fetch 53-week contribution calendar
+    calendar: dict = {
+        "totalContributions": 0,
+        "weeks": [{"contributionDays": []} for _ in range(53)],
+        "active_days": 0,
+        "best_day": 0,
+    }
+    if token:
+        try:
+            cal_q = json.dumps(
+                {
+                    "query": (
+                        "query($login:String!){user(login:$login){contributionsCollection{"
+                        "contributionCalendar{totalContributions weeks{contributionDays{"
+                        "date contributionCount contributionLevel}}}}}}"
+                    ),
+                    "variables": {"login": username},
+                }
+            ).encode("utf-8")
+            cal_res = api_request("https://api.github.com/graphql", token, data=cal_q)
+            if isinstance(cal_res, dict):
+                cal = (
+                    cal_res.get("data", {})
+                    .get("user", {})
+                    .get("contributionsCollection", {})
+                    .get("contributionCalendar")
+                )
+                if cal:
+                    weeks = cal.get("weeks") or []
+                    all_days = [d for w in weeks for d in (w.get("contributionDays") or [])]
+                    active_days = sum(1 for d in all_days if int(d.get("contributionCount", 0)) > 0)
+                    best_day = max((int(d.get("contributionCount", 0)) for d in all_days), default=0)
+                    total_contribs = int(cal.get("totalContributions", 0))
+                    calendar = {
+                        "totalContributions": total_contribs,
+                        "weeks": weeks,
+                        "active_days": active_days,
+                        "best_day": best_day,
+                    }
+                    data["commits"] = total_contribs
+        except Exception:
+            pass
+
+    data["calendar"] = calendar
+    return data
+
 
 def fetch_all_repos(username: str, token: str | None) -> list[dict[str, str | int]]:
     """Fetch every owned, public, non-fork repo (excluding profile repo), newest pushed first."""
@@ -146,8 +255,17 @@ def render_hero(theme: str, data: dict) -> str:
     row_bounds = [72, 98, 126, 160, 194, 228, 264, 332, 348]
     row_centers = [116, 147, 181, 215, 250, 302]
 
+    total_repos = int(data["total_repos"])
+    public_repos = int(data["public_repos"])
+    private_repos = int(data["private_repos"])
+    b6_status = (
+        f"Count: {total_repos} ({public_repos} pub · {private_repos} priv)"
+        if private_repos > 0
+        else f"Count: {total_repos}"
+    )
+
     stat_cells = [
-        (84, "=COUNT(repos)", str(data["public_repos"]), p["text"]),
+        (84, "=COUNT(repos)", str(total_repos), p["text"]),
         (252, "=SUM(stars)", str(data["total_stars"]), p["text"]),
         (420, "=YEAR(joined)", data["since"], p["text"]),
     ]
@@ -179,10 +297,9 @@ def render_hero(theme: str, data: dict) -> str:
         for cx, txt, fc, fw in row5_cells
     )
 
-    # 7 ghost-user steps: (ref, formula, status, sel_rect, col_hl(x,w), row_hl(y,h))
     steps = [
         ("B2:F3", '=AUTOMATE("the boring stuff")', "Ready", (84, 126, 840, 68), (84, 840), (126, 68)),
-        ("B6", "=COUNT(repos)", f"Count: 1   Sum: {data['public_repos']}", (84, 264, 168, 68), (84, 168), (264, 68)),
+        ("B6", "=COUNT(repos)", b6_status, (84, 264, 168, 68), (84, 168), (264, 68)),
         ("C6", "=SUM(stars)", f"Sum: {data['total_stars']}", (252, 264, 168, 68), (252, 168), (264, 68)),
         ("D6", "=YEAR(joined)", f"Value: {data['since']}", (420, 264, 168, 68), (420, 168), (264, 68)),
         ("E6", e6_formula, e6_status, (588, 264, 168, 68), (588, 168), (264, 68)),
@@ -208,7 +325,6 @@ def render_hero(theme: str, data: dict) -> str:
     row_hl_y = ";".join(str(s[5][0]) for s in steps)
     row_hl_h = ";".join(str(s[5][1]) for s in steps)
 
-    # Loop text elements for Name Box, Formula Bar, Status Bar
     ref_texts: list[str] = []
     fx_texts: list[str] = []
     st_texts: list[str] = []
@@ -231,7 +347,6 @@ def render_hero(theme: str, data: dict) -> str:
             f"{html.escape(st)}{anim}</text>"
         )
 
-    # Pointer positions: selection centre + (10, 6)
     positions = [(s[3][0] + s[3][2] / 2.0 + 10.0, s[3][1] + s[3][3] / 2.0 + 6.0) for s in steps]
     ptr_times: list[str] = ["0.0000"]
     ptr_vals: list[str] = [f"{positions[0][0]:.1f},{positions[0][1]:.1f}"]
@@ -283,7 +398,7 @@ def render_hero(theme: str, data: dict) -> str:
             f'<text x="44" y="25" font-family="{MONO_FONT}" font-size="12" font-weight="600" fill="{p["title_bar_text"]}">elansary.xlsx</text>'
         )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 376" width="100%" role="img" aria-label="Mohammed Elansary — elansary.xlsx">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 376" width="1000" height="376" role="img" aria-label="Mohammed Elansary — elansary.xlsx">
   <defs>
     <clipPath id="sheet-clip-{theme}">
       <rect x="1" y="1" width="998" height="374" rx="16" />
@@ -298,12 +413,10 @@ def render_hero(theme: str, data: dict) -> str:
   <g clip-path="url(#sheet-clip-{theme})">
     <rect x="1" y="1" width="998" height="374" rx="16" fill="{p['bg']}" />
 
-    <!-- Top workbook title bar -->
     <rect x="0" y="0" width="1000" height="36" fill="{p['title_bar']}" />
     {title_badge}
     <text x="976" y="23" text-anchor="end" font-family="{MONO_FONT}" font-size="11" fill="{p['title_bar_sub']}">Auto-calculated · GitHub API</text>
 
-    <!-- Formula bar -->
     <rect x="0" y="36" width="1000" height="36" fill="{p['formula_bar']}" />
     <line x1="0" y1="36" x2="1000" y2="36" stroke="{p['grid']}" stroke-width="1" />
     <line x1="0" y1="72" x2="1000" y2="72" stroke="{p['grid']}" stroke-width="1" />
@@ -328,7 +441,6 @@ def render_hero(theme: str, data: dict) -> str:
     </g>
     {''.join(fx_texts)}
 
-    <!-- Header backgrounds & active highlights -->
     <rect x="0" y="72" width="1000" height="26" fill="{p['header_bg']}" />
     <rect x="0" y="72" width="40" height="276" fill="{p['header_bg']}" />
 
@@ -350,20 +462,18 @@ def render_hero(theme: str, data: dict) -> str:
       <animate attributeName="height" values="{row_hl_h}" keyTimes="{kt}" calcMode="discrete" dur="{dur}" begin="{begin}" repeatCount="indefinite" />
     </rect>
 
-    <!-- Merged B2:F3 background highlight -->
     <rect x="84" y="126" width="840" height="68" fill="{p['merged_bg']}" />
     {grid_lines}
     {col_headers_svg}
     {row_headers_svg}
 
-    <!-- Populated cells -->
     <g opacity="0">
       <animate attributeName="opacity" from="0" to="1" dur="0.28s" begin="1.2s" fill="freeze" />
       <text x="98" y="175" font-family="{SANS_FONT}" font-size="44" font-weight="800" letter-spacing="-1.2" fill="{p['text']}">Mohammed Elansary</text>
     </g>
     <g opacity="0">
       <animate attributeName="opacity" from="0" to="1" dur="0.28s" begin="1.4s" fill="freeze" />
-      <text x="98" y="216" font-family="{SANS_FONT}" font-size="14.5" font-weight="500" fill="{p['muted']}">Full-Stack &amp; Automation Developer  ·  I turn repetitive work into software.</text>
+      <text x="98" y="216" font-family="{SANS_FONT}" font-size="14.5" font-weight="500" fill="{p['muted']}">Accountant · Full-Stack &amp; Automation Developer — I turn repetitive work into software.</text>
     </g>
     <g opacity="0">
       <animate attributeName="opacity" from="0" to="1" dur="0.28s" begin="1.6s" fill="freeze" />
@@ -374,7 +484,6 @@ def render_hero(theme: str, data: dict) -> str:
       {stats_svg}
     </g>
 
-    <!-- Active selection rectangle + fill handle -->
     <rect x="84" y="126" width="840" height="68" fill="{p['sel_fill']}" fill-opacity="{p['sel_opacity']}" stroke="{p['accent']}" stroke-width="2">
       <animate attributeName="x" values="{sel_x}" keyTimes="{kt}" calcMode="discrete" dur="{dur}" begin="{begin}" repeatCount="indefinite" />
       <animate attributeName="y" values="{sel_y}" keyTimes="{kt}" calcMode="discrete" dur="{dur}" begin="{begin}" repeatCount="indefinite" />
@@ -386,7 +495,6 @@ def render_hero(theme: str, data: dict) -> str:
       <animate attributeName="y" values="{hnd_y}" keyTimes="{kt}" calcMode="discrete" dur="{dur}" begin="{begin}" repeatCount="indefinite" />
     </rect>
 
-    <!-- Click ripples + animated ghost pointer -->
     {ripples_svg}
     <g opacity="0">
       <set attributeName="opacity" to="1" begin="2s" fill="freeze" />
@@ -396,7 +504,6 @@ def render_hero(theme: str, data: dict) -> str:
       </g>
     </g>
 
-    <!-- Excel status bar -->
     <rect x="0" y="348" width="1000" height="28" fill="{p['status_bg']}" />
     <line x1="0" y1="348" x2="1000" y2="348" stroke="{p['grid']}" stroke-width="1" />
     <text x="16" y="366" font-family="{MONO_FONT}" font-size="11.5" fill="{p['status_text']}">Ready</text>
@@ -408,9 +515,26 @@ def render_hero(theme: str, data: dict) -> str:
 """
 
 
-def render_tab(theme: str, key: str, label: str, width: int) -> str:
-    """Render an Excel-style clickable sheet tab SVG (height=34)."""
+TABS: list[tuple[str, str, int, str]] = [
+    ("profile", "Profile", 15, "https://github.com/MohammedElansary-dev"),
+    ("projects", "Projects", 16, "#user-content-projects"),
+    ("stack", "Stack", 14, "#user-content-stack"),
+    ("activity", "Activity", 17, "#user-content-activity"),
+    ("contact", "✉ Contact", 19, "mailto:MohammedElansary@proton.me"),
+    ("demo", "▶ Live demo", 19, "https://mohammedelansary-dev.github.io/format-builder/"),
+]
+
+
+def render_tab(theme: str, key: str, label: str, pct: int, tab_idx: int) -> str:
+    """Render an Excel-style clickable sheet tab SVG sized proportionally to pct*10 x 36."""
     p = PALETTES[theme]
+    total_w = pct * 10
+    left_pad = 1 if tab_idx == 0 else 3
+    right_pad = 1 if tab_idx == len(TABS) - 1 else 3
+    x0 = left_pad
+    x1 = total_w - right_pad
+    box_w = x1 - x0
+
     is_active = key == "profile"
     is_demo = key == "demo"
 
@@ -419,7 +543,7 @@ def render_tab(theme: str, key: str, label: str, width: int) -> str:
         text_col = p["accent"]
         border_col = p["outer_border"]
         weight = "700"
-        bottom_bar = f'<rect x="1" y="30" width="{width - 2}" height="3" fill="{p["accent"]}" />'
+        bottom_bar = f'<rect x="{x0}" y="32" width="{box_w}" height="3" fill="{p["accent"]}" />'
     elif is_demo:
         bg = p["demo_tab_bg"]
         text_col = p["demo_tab_text"]
@@ -433,18 +557,24 @@ def render_tab(theme: str, key: str, label: str, width: int) -> str:
         weight = "600"
         bottom_bar = ""
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} 34" width="{width}" height="34" role="img" aria-label="{html.escape(label)}">
+    path_d = (
+        f"M {x0} 7 Q {x0} 1 {x0 + 6} 1 L {x1 - 6} 1 "
+        f"Q {x1} 1 {x1} 7 L {x1} 35 L {x0} 35 Z"
+    )
+    center_x = (x0 + x1) / 2.0
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {total_w} 36" width="{total_w}" height="36" role="img" aria-label="{html.escape(label)}">
   <defs>
     <clipPath id="tab-clip-{key}-{theme}">
-      <path d="M 1 7 Q 1 1 7 1 L {width - 7} 1 Q {width - 1} 1 {width - 1} 7 L {width - 1} 33 L 1 33 Z" />
+      <path d="{path_d}" />
     </clipPath>
   </defs>
   <g clip-path="url(#tab-clip-{key}-{theme})">
-    <rect x="0" y="0" width="{width}" height="34" fill="{bg}" />
+    <rect x="{x0}" y="0" width="{box_w}" height="36" fill="{bg}" />
     {bottom_bar}
-    <text x="{width / 2:.1f}" y="21" text-anchor="middle" font-family="{MONO_FONT}" font-size="12" font-weight="{weight}" fill="{text_col}">{html.escape(label)}</text>
+    <text x="{center_x:.1f}" y="22" text-anchor="middle" font-family="{MONO_FONT}" font-size="13" font-weight="{weight}" fill="{text_col}">{html.escape(label)}</text>
   </g>
-  <path d="M 1 7 Q 1 1 7 1 L {width - 7} 1 Q {width - 1} 1 {width - 1} 7 L {width - 1} 33 L 1 33 Z" fill="none" stroke="{border_col}" stroke-width="1.2" />
+  <path d="{path_d}" fill="none" stroke="{border_col}" stroke-width="1.2" />
 </svg>
 """
 
@@ -452,7 +582,7 @@ def render_tab(theme: str, key: str, label: str, width: int) -> str:
 def render_label(theme: str, tab_name: str, right_hint: str) -> str:
     """Render a section sheet-tab header SVG (1000x44)."""
     p = PALETTES[theme]
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 44" width="100%" role="img" aria-label="{html.escape(tab_name)}">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 44" width="1000" height="44" role="img" aria-label="{html.escape(tab_name)}">
   <defs>
     <clipPath id="s-lbl-clip-{theme}">
       <rect x="1" y="1" width="998" height="42" rx="10" />
@@ -471,62 +601,71 @@ def render_label(theme: str, tab_name: str, right_hint: str) -> str:
 
 
 def render_card(theme: str, proj: dict[str, str], index: int, stars: int) -> str:
-    """Render a mini-sheet project card SVG (480x170) with an action pill."""
+    """Render a flush 500x170 mini-sheet project card SVG with an 8px inner gutter."""
     p = PALETTES[theme]
-    lines = wrap_lines(proj["desc"], 408, 13, is_mono=False, max_lines=2)
+    is_left = index % 2 == 0
+    x0 = 1 if is_left else 8
+    card_w = 491
+    x1 = x0 + card_w
+
+    lines = wrap_lines(proj["desc"], 414, 13, is_mono=False, max_lines=2)
     desc_svg = "".join(
-        f'<text x="44" y="{88 + i * 20}" font-family="{SANS_FONT}" font-size="13" fill="{p["muted"]}">{html.escape(line)}</text>'
+        f'<text x="{x0 + 44}" y="{88 + i * 20}" font-family="{SANS_FONT}" font-size="13" fill="{p["muted"]}">{html.escape(line)}</text>'
         for i, line in enumerate(lines)
     )
 
     is_demo = bool(proj.get("live"))
     btn_label = "Live demo ↗" if is_demo else "Open ↗"
     btn_w = 104 if is_demo else 74
-    btn_x = 442 - btn_w
+    btn_x = x0 + 453 - btn_w
     btn_y = 138
     btn_h = 22
     star_x = btn_x - 12
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 170" width="100%" role="img" aria-label="{html.escape(proj['name'])}">
+    col_a_end = x0 + 30
+    col_b_split = x0 + 248
+    col_c_start = x0 + 465
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 170" width="500" height="170" role="img" aria-label="{html.escape(proj['name'])}">
   <defs>
     <clipPath id="sc-clip-{index}-{theme}">
-      <rect x="1" y="1" width="478" height="168" rx="14" />
+      <rect x="{x0}" y="1" width="{card_w}" height="168" rx="14" />
     </clipPath>
   </defs>
   <g clip-path="url(#sc-clip-{index}-{theme})">
-    <rect x="1" y="1" width="478" height="168" rx="14" fill="{p['bg']}" />
-    <rect x="0" y="0" width="480" height="24" fill="{p['header_bg']}" />
-    <rect x="0" y="24" width="30" height="146" fill="{p['header_bg']}" />
+    <rect x="{x0}" y="1" width="{card_w}" height="168" rx="14" fill="{p['bg']}" />
+    <rect x="{x0}" y="0" width="{card_w}" height="24" fill="{p['header_bg']}" />
+    <rect x="{x0}" y="24" width="30" height="146" fill="{p['header_bg']}" />
 
-    <line x1="30" y1="0" x2="30" y2="170" stroke="{p['grid']}" stroke-width="1" />
-    <line x1="242" y1="128" x2="242" y2="170" stroke="{p['grid']}" stroke-width="1" />
-    <line x1="454" y1="0" x2="454" y2="170" stroke="{p['grid']}" stroke-width="1" />
-    <line x1="0" y1="24" x2="480" y2="24" stroke="{p['grid']}" stroke-width="1" />
-    <line x1="0" y1="64" x2="480" y2="64" stroke="{p['grid']}" stroke-width="1" />
-    <line x1="0" y1="128" x2="480" y2="128" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="{col_a_end}" y1="0" x2="{col_a_end}" y2="170" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="{col_b_split}" y1="128" x2="{col_b_split}" y2="170" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="{col_c_start}" y1="0" x2="{col_c_start}" y2="170" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="{x0}" y1="24" x2="{x1}" y2="24" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="{x0}" y1="64" x2="{x1}" y2="64" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="{x0}" y1="128" x2="{x1}" y2="128" stroke="{p['grid']}" stroke-width="1" />
 
-    <text x="136" y="16" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">A</text>
-    <text x="348" y="16" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">B</text>
-    <text x="467" y="16" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">C</text>
-    <text x="15" y="49" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">1</text>
-    <text x="15" y="100" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">2</text>
-    <text x="15" y="153" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">3</text>
+    <text x="{(col_a_end + col_b_split) / 2:.1f}" y="16" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">A</text>
+    <text x="{(col_b_split + col_c_start) / 2:.1f}" y="16" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">B</text>
+    <text x="{(col_c_start + x1) / 2:.1f}" y="16" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">C</text>
+    <text x="{x0 + 15}" y="49" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">1</text>
+    <text x="{x0 + 15}" y="100" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">2</text>
+    <text x="{x0 + 15}" y="153" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">3</text>
 
-    <rect x="30" y="24" width="424" height="40" fill="{p['sel_fill']}" fill-opacity="{p['sel_opacity']}" stroke="{p['accent']}" stroke-width="1.6" />
-    <rect x="451" y="61" width="5" height="5" fill="{p['accent']}" stroke="{p['bg']}" stroke-width="0.8" />
-    <text x="44" y="50" font-family="{SANS_FONT}" font-size="18.5" font-weight="700" fill="{p['text']}">{html.escape(proj['name'])}</text>
+    <rect x="{col_a_end}" y="24" width="{col_c_start - col_a_end}" height="40" fill="{p['sel_fill']}" fill-opacity="{p['sel_opacity']}" stroke="{p['accent']}" stroke-width="1.6" />
+    <rect x="{col_c_start - 3}" y="61" width="5" height="5" fill="{p['accent']}" stroke="{p['bg']}" stroke-width="0.8" />
+    <text x="{x0 + 44}" y="50" font-family="{SANS_FONT}" font-size="18.5" font-weight="700" fill="{p['text']}">{html.escape(proj['name'])}</text>
 
     {desc_svg}
 
-    <text x="44" y="153" font-family="{MONO_FONT}" font-size="11.5" fill="{p['header_text']}">lang</text>
-    <circle cx="88" cy="149" r="3.5" fill="{proj['lang_color']}" />
-    <text x="98" y="153" font-family="{MONO_FONT}" font-size="12" font-weight="600" fill="{p['text']}">{html.escape(proj['lang'])}</text>
+    <text x="{x0 + 44}" y="153" font-family="{MONO_FONT}" font-size="11.5" fill="{p['header_text']}">lang</text>
+    <circle cx="{x0 + 88}" cy="149" r="3.5" fill="{proj['lang_color']}" />
+    <text x="{x0 + 98}" y="153" font-family="{MONO_FONT}" font-size="12" font-weight="600" fill="{p['text']}">{html.escape(proj['lang'])}</text>
 
     <text x="{star_x}" y="153" text-anchor="end" font-family="{MONO_FONT}" font-size="11.5" fill="{p['muted']}">★ {stars}</text>
     <rect x="{btn_x}" y="{btn_y}" width="{btn_w}" height="{btn_h}" rx="6" fill="{p['btn_bg']}" fill-opacity="{p['btn_fill_opacity']}" stroke="{p['btn_border']}" stroke-width="1" />
     <text x="{btn_x + btn_w / 2:.1f}" y="153" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" font-weight="700" fill="{p['btn_text']}">{html.escape(btn_label)}</text>
   </g>
-  <rect x="1" y="1" width="478" height="168" rx="14" fill="none" stroke="{p['outer_border']}" stroke-width="1.2" />
+  <rect x="{x0}" y="1" width="{card_w}" height="168" rx="14" fill="none" stroke="{p['outer_border']}" stroke-width="1.2" />
 </svg>
 """
 
@@ -573,7 +712,7 @@ def render_stack(theme: str, icons: dict[str, str]) -> str:
                 f'<text x="{cell_x + 38}" y="{ry + 28}" font-family="{SANS_FONT}" font-size="13" font-weight="500" fill="{p["text"]}">{html.escape(label)}</text>'
             )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 240" width="100%" role="img" aria-label="Tech Stack Sheet">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 240" width="1000" height="240" role="img" aria-label="Tech Stack Sheet">
   <defs>
     <clipPath id="s-stack-clip-{theme}">
       <rect x="1" y="1" width="998" height="238" rx="16" />
@@ -588,14 +727,117 @@ def render_stack(theme: str, icons: dict[str, str]) -> str:
 """
 
 
-TABS: list[tuple[str, str, int, str]] = [
-    ("profile", "Profile", 92, "https://github.com/MohammedElansary-dev"),
-    ("projects", "Projects", 96, "#user-content-projects"),
-    ("stack", "Stack", 82, "#user-content-stack"),
-    ("activity", "Activity", 96, "#user-content-activity"),
-    ("contact", "✉ Contact", 112, "mailto:MohammedElansary@proton.me"),
-    ("demo", "▶ Live demo", 122, "https://mohammedelansary-dev.github.io/format-builder/"),
-]
+def render_contributions(theme: str, data: dict) -> str:
+    """Render an Excel conditional-formatting 365-day contribution heatmap SVG (1000x218)."""
+    p = PALETTES[theme]
+    levels = HEATMAP_LEVELS[theme]
+    cal = data["calendar"]
+    weeks = cal.get("weeks") or []
+    num_weeks = max(1, len(weeks))
+
+    grid_x0 = 44.0
+    grid_x1 = 986.0
+    grid_y0 = 28.0
+    row_h = 21.0
+    grid_y1 = grid_y0 + 7 * row_h  # 175
+    col_w = (grid_x1 - grid_x0) / num_weeks
+    sq = 13.0
+
+    gridlines: list[str] = [
+        f'<line x1="0" y1="{grid_y0}" x2="1000" y2="{grid_y0}" stroke="{p["grid"]}" stroke-width="1" />',
+        f'<line x1="{grid_x0}" y1="0" x2="{grid_x0}" y2="184" stroke="{p["grid"]}" stroke-width="1" />',
+    ]
+    for r in range(1, 8):
+        ry = grid_y0 + r * row_h
+        gridlines.append(
+            f'<line x1="0" y1="{ry:.1f}" x2="1000" y2="{ry:.1f}" stroke="{p["grid"]}" stroke-opacity="0.55" stroke-width="1" />'
+        )
+    for w_idx in range(1, num_weeks):
+        vx = grid_x0 + w_idx * col_w
+        gridlines.append(
+            f'<line x1="{vx:.2f}" y1="{grid_y0}" x2="{vx:.2f}" y2="{grid_y1:.1f}" stroke="{p["grid"]}" stroke-opacity="0.45" stroke-width="1" />'
+        )
+
+    day_labels = [(1, "Mon"), (3, "Wed"), (5, "Fri")]
+    row_labels_svg = "".join(
+        f'<text x="22" y="{grid_y0 + row_idx * row_h + 14.5:.1f}" text-anchor="middle" '
+        f'font-family="{MONO_FONT}" font-size="10.5" fill="{p["header_text"]}">{label}</text>'
+        for row_idx, label in day_labels
+    )
+
+    month_labels_svg: list[str] = []
+    cells_svg: list[str] = []
+    last_month = ""
+    last_label_col = -99
+
+    for w_idx, week in enumerate(weeks):
+        days = week.get("contributionDays") or []
+        cell_x = grid_x0 + w_idx * col_w + (col_w - sq) / 2.0
+        if days:
+            first_date = str(days[0].get("date") or "")
+            if len(first_date) >= 7:
+                ym = first_date[:7]
+                if ym != last_month:
+                    last_month = ym
+                    if w_idx - last_label_col >= 3:
+                        mon = datetime.strptime(ym, "%Y-%m").strftime("%b")
+                        month_labels_svg.append(
+                            f'<text x="{grid_x0 + w_idx * col_w + 2:.2f}" y="18" '
+                            f'font-family="{MONO_FONT}" font-size="10.5" font-weight="600" fill="{p["header_text"]}">{mon}</text>'
+                        )
+                        last_label_col = w_idx
+
+        for d in days:
+            date_str = str(d.get("date") or "")
+            if len(date_str) == 10:
+                # Sunday = 0 .. Saturday = 6 (matches GitHub calendar rows)
+                wd = (datetime.strptime(date_str, "%Y-%m-%d").weekday() + 1) % 7
+            else:
+                wd = days.index(d) % 7
+            cell_y = grid_y0 + wd * row_h + (row_h - sq) / 2.0
+            lvl = str(d.get("contributionLevel") or "NONE")
+            fill = levels.get(lvl, levels["NONE"])
+            cells_svg.append(
+                f'<rect x="{cell_x:.2f}" y="{cell_y:.2f}" width="{sq}" height="{sq}" rx="3" fill="{fill}" />'
+            )
+
+    total_c = int(cal.get("totalContributions", 0))
+    active_days = int(cal.get("active_days", 0))
+    best_day = int(cal.get("best_day", 0))
+    summary_text = f"  ·  {total_c} contributions  ·  {active_days} active days  ·  max {best_day}/day"
+
+    legend_rects = "".join(
+        f'<rect x="{886 + idx * 14}" y="195" width="11" height="11" rx="2.5" fill="{levels[lvl]}" />'
+        for idx, lvl in enumerate(LEVEL_ORDER)
+    )
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 218" width="1000" height="218" role="img" aria-label="Contributions in the last year">
+  <defs>
+    <clipPath id="contrib-clip-{theme}">
+      <rect x="1" y="1" width="998" height="216" rx="16" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#contrib-clip-{theme})">
+    <rect x="1" y="1" width="998" height="216" rx="16" fill="{p['bg']}" />
+    <rect x="0" y="0" width="1000" height="28" fill="{p['header_bg']}" />
+    <rect x="0" y="28" width="44" height="156" fill="{p['header_bg']}" />
+
+    {''.join(gridlines)}
+    {row_labels_svg}
+    {''.join(month_labels_svg)}
+    {''.join(cells_svg)}
+
+    <rect x="0" y="184" width="1000" height="34" fill="{p['status_bg']}" />
+    <line x1="0" y1="184" x2="1000" y2="184" stroke="{p['grid']}" stroke-width="1" />
+    <text x="16" y="205" font-family="{MONO_FONT}" font-size="11.5" font-weight="700" fill="{p['accent']}">=HEATMAP(contributions, 365d)<tspan font-weight="500" fill="{p['muted']}">{html.escape(summary_text)}</tspan></text>
+
+    <text x="878" y="204" text-anchor="end" font-family="{MONO_FONT}" font-size="10.5" fill="{p['muted']}">Less</text>
+    {legend_rects}
+    <text x="984" y="204" text-anchor="end" font-family="{MONO_FONT}" font-size="10.5" fill="{p['muted']}">More</text>
+  </g>
+  <rect x="1" y="1" width="998" height="216" rx="16" fill="none" stroke="{p['outer_border']}" stroke-width="1.2" />
+</svg>
+"""
 
 
 def picture_tag(asset_base: str, alt: str, extra_attrs: str = "") -> str:
@@ -613,9 +855,9 @@ def build_readme(data: dict, all_repos: list[dict[str, str | int]]) -> str:
     """Compose the live interactive GitHub profile README.md."""
     u = data["username"]
 
-    tabs_html = " ".join(
-        f'<a href="{href}">{picture_tag(f"tab-{key}", label, "height=\"34\"")}</a>'
-        for key, label, _, href in TABS
+    tabs_html = "".join(
+        f'<a href="{href}">{picture_tag(f"tab-{key}", label, f"width=\"{pct}%\"")}</a>'
+        for key, label, pct, href in TABS
     )
 
     card_rows: list[str] = []
@@ -624,8 +866,8 @@ def build_readme(data: dict, all_repos: list[dict[str, str | int]]) -> str:
         right = PROJECTS[i + 1]
         row = (
             f'<p align="center">\n'
-            f'  <a href="{left["url"]}">{picture_tag(f"card-{left["name"]}", left["name"], "width=\"48%\"")}</a>'
-            f' <a href="{right["url"]}">{picture_tag(f"card-{right["name"]}", right["name"], "width=\"48%\"")}</a>\n'
+            f'  <a href="{left["url"]}">{picture_tag(f"card-{left["name"]}", left["name"], "width=\"50%\"")}</a>'
+            f'<a href="{right["url"]}">{picture_tag(f"card-{right["name"]}", right["name"], "width=\"50%\"")}</a>\n'
             f"</p>"
         )
         card_rows.append(row)
@@ -653,7 +895,7 @@ def build_readme(data: dict, all_repos: list[dict[str, str | int]]) -> str:
   <a href="https://github.com/{u}?tab=repositories">{picture_tag("hero", "Mohammed Elansary — elansary.xlsx", 'width="100%"')}</a>
 </p>
 
-<p align="left">
+<p align="center">
   {tabs_html}
 </p>
 
@@ -679,6 +921,10 @@ def build_readme(data: dict, all_repos: list[dict[str, str | int]]) -> str:
 
 <p align="center">
   <a href="#user-content-activity">{picture_tag("label-activity", "Sheet: Activity", 'width="100%"')}</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/{u}?tab=overview">{picture_tag("contributions", "Contributions in the last year", 'width="100%"')}</a>
 </p>
 
 {chr(10).join(recent_lines)}
@@ -717,9 +963,9 @@ def build_preview_html(
         tr_alt = "#f6f8fa"
         tbl_border = "#d0d7de"
 
-    tabs_html = " ".join(
-        f'<a href="{href}"><img src="{rel_prefix}/tab-{key}-{theme}.svg" alt="{html.escape(label)}" height="34" /></a>'
-        for key, label, _, href in TABS
+    tabs_html = "".join(
+        f'<a href="{href}"><img src="{rel_prefix}/tab-{key}-{theme}.svg" alt="{html.escape(label)}" width="{pct}%" /></a>'
+        for key, label, pct, href in TABS
     )
 
     card_rows_html: list[str] = []
@@ -728,8 +974,8 @@ def build_preview_html(
         right = PROJECTS[i + 1]
         card_rows_html.append(
             f'<p class="card-row">'
-            f'<a href="{left["url"]}"><img src="{rel_prefix}/card-{left["name"]}-{theme}.svg" alt="{left["name"]}" /></a> '
-            f'<a href="{right["url"]}"><img src="{rel_prefix}/card-{right["name"]}-{theme}.svg" alt="{right["name"]}" /></a>'
+            f'<a href="{left["url"]}"><img src="{rel_prefix}/card-{left["name"]}-{theme}.svg" alt="{left["name"]}" width="50%" /></a>'
+            f'<a href="{right["url"]}"><img src="{rel_prefix}/card-{right["name"]}-{theme}.svg" alt="{right["name"]}" width="50%" /></a>'
             f"</p>"
         )
 
@@ -798,21 +1044,17 @@ def build_preview_html(
     .block {{ margin: 0 0 14px; text-align: center; }}
     .block img {{ width: 100%; height: auto; display: block; }}
     .tabs {{
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 0 0 20px;
-      align-items: center;
+      margin: 0 0 18px;
+      font-size: 0;
+      line-height: 0;
     }}
-    .tabs img {{ height: 34px; width: auto; display: block; }}
+    .tabs img {{ height: auto; vertical-align: top; }}
     .card-row {{
-      display: flex;
-      justify-content: center;
-      gap: 12px;
       margin: 0 0 12px;
+      font-size: 0;
+      line-height: 0;
     }}
-    .card-row a {{ display: block; width: 48%; }}
-    .card-row img {{ width: 100%; height: auto; display: block; }}
+    .card-row img {{ height: auto; vertical-align: top; }}
     ul {{ margin: 12px 0 18px; padding-left: 24px; }}
     li {{ margin: 6px 0; font-size: 14.5px; }}
     code {{
@@ -841,6 +1083,7 @@ def build_preview_html(
     <div id="user-content-stack" class="block" style="margin-top: 16px;"><a href="#user-content-stack"><img src="{rel_prefix}/label-stack-{theme}.svg" alt="Stack" /></a></div>
     <div class="block"><a href="#user-content-stack"><img src="{rel_prefix}/stack-{theme}.svg" alt="Stack Grid" /></a></div>
     <div id="user-content-activity" class="block"><a href="#user-content-activity"><img src="{rel_prefix}/label-activity-{theme}.svg" alt="Activity" /></a></div>
+    <div class="block"><a href="https://github.com/{data["username"]}?tab=overview"><img src="{rel_prefix}/contributions-{theme}.svg" alt="Contributions" /></a></div>
     <ul>{recent_html}</ul>
     <details>
       <summary><b>Open full sheet</b> — all {len(all_repos)} public repositories <code>=FILTER(repos, NOT(fork))</code></summary>
@@ -866,7 +1109,7 @@ def main() -> None:
     username = os.environ.get("GITHUB_USERNAME", "MohammedElansary-dev")
     token = os.environ.get("GITHUB_TOKEN") or None
 
-    data = fetch_github_data(username, token)
+    data = fetch_extended_data(username, token)
     all_repos = fetch_all_repos(username, token)
     icons = load_icon_paths()
 
@@ -881,9 +1124,9 @@ def main() -> None:
 
     for theme in ("light", "dark"):
         (assets_dir / f"hero-{theme}.svg").write_text(render_hero(theme, data), encoding="utf-8")
-        for key, label, width, _ in TABS:
+        for idx, (key, label, pct, _) in enumerate(TABS):
             (assets_dir / f"tab-{key}-{theme}.svg").write_text(
-                render_tab(theme, key, label, width), encoding="utf-8"
+                render_tab(theme, key, label, pct, idx), encoding="utf-8"
             )
         (assets_dir / f"label-projects-{theme}.svg").write_text(
             render_label(theme, "Sheet: Projects", "A1:C3 · 6 workbooks"), encoding="utf-8"
@@ -892,7 +1135,8 @@ def main() -> None:
             render_label(theme, "Sheet: Stack", "4 categories · 17 tools"), encoding="utf-8"
         )
         (assets_dir / f"label-activity-{theme}.svg").write_text(
-            render_label(theme, "Sheet: Activity", "SORT(pushed_at, -1)"), encoding="utf-8"
+            render_label(theme, "Sheet: Activity", "HEATMAP(365d) · SORT(pushed_at, -1)"),
+            encoding="utf-8",
         )
         for idx, proj in enumerate(PROJECTS):
             stars = data["stars_by_name"].get(proj["name"], 0)
@@ -901,6 +1145,9 @@ def main() -> None:
             )
         (assets_dir / f"stack-{theme}.svg").write_text(
             render_stack(theme, icons), encoding="utf-8"
+        )
+        (assets_dir / f"contributions-{theme}.svg").write_text(
+            render_contributions(theme, data), encoding="utf-8"
         )
 
     readme_path.write_text(build_readme(data, all_repos), encoding="utf-8")
@@ -916,7 +1163,10 @@ def main() -> None:
                 build_preview_html(theme, data, all_repos, rel_prefix), encoding="utf-8"
             )
 
-    print(f"Built light/dark sheet assets in {assets_dir} and updated {readme_path}.")
+    print(
+        f"Built light/dark sheet assets ({data['total_repos']} repos, "
+        f"{data['calendar']['totalContributions']} contribs) and updated {readme_path}."
+    )
 
 
 if __name__ == "__main__":

@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 82 34" width="82" height="34" role="img" aria-label="Stack">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 36" width="140" height="36" role="img" aria-label="Stack">
   <defs>
     <clipPath id="tab-clip-stack-light">
-      <path d="M 1 7 Q 1 1 7 1 L 75 1 Q 81 1 81 7 L 81 33 L 1 33 Z" />
+      <path d="M 3 7 Q 3 1 9 1 L 131 1 Q 137 1 137 7 L 137 35 L 3 35 Z" />
     </clipPath>
   </defs>
   <g clip-path="url(#tab-clip-stack-light)">
-    <rect x="0" y="0" width="82" height="34" fill="#f3f2f1" />
+    <rect x="3" y="0" width="134" height="36" fill="#f3f2f1" />
     
-    <text x="41.0" y="21" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="600" fill="#605e5c">Stack</text>
+    <text x="70.0" y="22" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="600" fill="#605e5c">Stack</text>
   </g>
-  <path d="M 1 7 Q 1 1 7 1 L 75 1 Q 81 1 81 7 L 81 33 L 1 33 Z" fill="none" stroke="#d0d7de" stroke-width="1.2" />
+  <path d="M 3 7 Q 3 1 9 1 L 131 1 Q 137 1 137 7 L 137 35 L 3 35 Z" fill="none" stroke="#d0d7de" stroke-width="1.2" />
 </svg>

@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 34" width="96" height="34" role="img" aria-label="Activity">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 36" width="170" height="36" role="img" aria-label="Activity">
   <defs>
     <clipPath id="tab-clip-activity-dark">
-      <path d="M 1 7 Q 1 1 7 1 L 89 1 Q 95 1 95 7 L 95 33 L 1 33 Z" />
+      <path d="M 3 7 Q 3 1 9 1 L 161 1 Q 167 1 167 7 L 167 35 L 3 35 Z" />
     </clipPath>
   </defs>
   <g clip-path="url(#tab-clip-activity-dark)">
-    <rect x="0" y="0" width="96" height="34" fill="#111814" />
+    <rect x="3" y="0" width="164" height="36" fill="#111814" />
     
-    <text x="48.0" y="21" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="600" fill="#6b7d73">Activity</text>
+    <text x="85.0" y="22" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="600" fill="#6b7d73">Activity</text>
   </g>
-  <path d="M 1 7 Q 1 1 7 1 L 89 1 Q 95 1 95 7 L 95 33 L 1 33 Z" fill="none" stroke="#1c2420" stroke-width="1.2" />
+  <path d="M 3 7 Q 3 1 9 1 L 161 1 Q 167 1 167 7 L 167 35 L 3 35 Z" fill="none" stroke="#1c2420" stroke-width="1.2" />
 </svg>
