@@ -920,18 +920,8 @@ TABS: list[tuple[str, str, int, str]] = [
     ("demo", "▶ Live demo", 19, "https://mohammedelansary-dev.github.io/format-builder/"),
 ]
 
-MOBILE_TAB_INFO: dict[str, tuple[str, int]] = {
-    "profile": ("Home", 63),
-    "projects": ("Work", 67),
-    "stack": ("Stack", 59),
-    "activity": ("Log", 71),
-    "contact": ("Mail", 80),
-    "demo": ("Demo", 80),
-}
-
-
 def render_tab(theme: str, key: str, label: str, pct: int, tab_idx: int) -> str:
-    """Render an Excel-style clickable sheet tab SVG sized proportionally to pct*10 x 36."""
+    """Render an Excel-style clickable sheet tab SVG sized proportionally to pct*10 x 42."""
     p = PALETTES[theme]
     total_w = pct * 10
     left_pad = 1 if tab_idx == 0 else 3
@@ -948,7 +938,7 @@ def render_tab(theme: str, key: str, label: str, pct: int, tab_idx: int) -> str:
         text_col = p["accent"]
         border_col = p["outer_border"]
         weight = "700"
-        bottom_bar = f'<rect x="{x0}" y="32" width="{box_w}" height="3" fill="{p["accent"]}" />'
+        bottom_bar = f'<rect x="{x0}" y="38" width="{box_w}" height="3" fill="{p["accent"]}" />'
     elif is_demo:
         bg = p["demo_tab_bg"]
         text_col = p["demo_tab_text"]
@@ -964,20 +954,20 @@ def render_tab(theme: str, key: str, label: str, pct: int, tab_idx: int) -> str:
 
     path_d = (
         f"M {x0} 7 Q {x0} 1 {x0 + 6} 1 L {x1 - 6} 1 "
-        f"Q {x1} 1 {x1} 7 L {x1} 35 L {x0} 35 Z"
+        f"Q {x1} 1 {x1} 7 L {x1} 41 L {x0} 41 Z"
     )
     center_x = (x0 + x1) / 2.0
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {total_w} 36" width="{total_w}" height="36" role="img" aria-label="{html.escape(label)}">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {total_w} 42" width="{total_w}" height="42" role="img" aria-label="{html.escape(label)}">
   <defs>
     <clipPath id="tab-clip-{key}-{theme}">
       <path d="{path_d}" />
     </clipPath>
   </defs>
   <g clip-path="url(#tab-clip-{key}-{theme})">
-    <rect x="{x0}" y="0" width="{box_w}" height="36" fill="{bg}" />
+    <rect x="{x0}" y="0" width="{box_w}" height="42" fill="{bg}" />
     {bottom_bar}
-    <text x="{center_x:.1f}" y="22" text-anchor="middle" font-family="{MONO_FONT}" font-size="13" font-weight="{weight}" fill="{text_col}">{html.escape(label)}</text>
+    <text x="{center_x:.1f}" y="26" text-anchor="middle" font-family="{MONO_FONT}" font-size="15" font-weight="{weight}" fill="{text_col}">{html.escape(label)}</text>
   </g>
   <path d="{path_d}" fill="none" stroke="{border_col}" stroke-width="1.2" />
 </svg>
@@ -1478,59 +1468,6 @@ def render_hero_mobile(theme: str, data: dict) -> str:
 """
 
 
-def render_tab_mobile(theme: str, key: str, short_label: str, total_w: int, tab_idx: int) -> str:
-    """Render a mobile sheet tab SVG sized to total_w x 42."""
-    p = PALETTES[theme]
-    left_pad = 1 if tab_idx == 0 else 2
-    right_pad = 1 if tab_idx == len(TABS) - 1 else 2
-    x0 = left_pad
-    x1 = total_w - right_pad
-    box_w = x1 - x0
-
-    is_active = key == "profile"
-    is_demo = key == "demo"
-
-    if is_active:
-        bg = p["bg"]
-        text_col = p["accent"]
-        border_col = p["outer_border"]
-        weight = "700"
-        bottom_bar = f'<rect x="{x0}" y="38" width="{box_w}" height="3" fill="{p["accent"]}" />'
-    elif is_demo:
-        bg = p["demo_tab_bg"]
-        text_col = p["demo_tab_text"]
-        border_col = p["demo_tab_border"]
-        weight = "700"
-        bottom_bar = ""
-    else:
-        bg = p["header_bg"]
-        text_col = p["header_text"]
-        border_col = p["outer_border"]
-        weight = "600"
-        bottom_bar = ""
-
-    path_d = (
-        f"M {x0} 7 Q {x0} 1 {x0 + 6} 1 L {x1 - 6} 1 "
-        f"Q {x1} 1 {x1} 7 L {x1} 41 L {x0} 41 Z"
-    )
-    center_x = (x0 + x1) / 2.0
-
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {total_w} 42" width="{total_w}" height="42" role="img" aria-label="{html.escape(short_label)}">
-  <defs>
-    <clipPath id="m-tab-clip-{key}-{theme}">
-      <path d="{path_d}" />
-    </clipPath>
-  </defs>
-  <g clip-path="url(#m-tab-clip-{key}-{theme})">
-    <rect x="{x0}" y="0" width="{box_w}" height="42" fill="{bg}" />
-    {bottom_bar}
-    <text x="{center_x:.1f}" y="26" text-anchor="middle" font-family="{MONO_FONT}" font-size="12.5" font-weight="{weight}" fill="{text_col}">{html.escape(short_label)}</text>
-  </g>
-  <path d="{path_d}" fill="none" stroke="{border_col}" stroke-width="1.2" />
-</svg>
-"""
-
-
 def render_label_mobile(theme: str, tab_name: str, short_hint: str) -> str:
     """Render a mobile section sheet-tab header SVG (420x42)."""
     p = PALETTES[theme]
@@ -1784,17 +1721,34 @@ def render_contributions_mobile(theme: str, data: dict) -> str:
 """
 
 
-def picture_tag(asset_base: str, alt: str, extra_attrs: str = "") -> str:
-    """Return a <picture> block adapting to both GitHub dark/light theme and mobile viewports."""
+def theme_picture_tag(asset_base: str, alt: str, extra_attrs: str = "") -> str:
+    """Return a theme-only <picture> block for clickable navigation tabs."""
     attr_part = f" {extra_attrs}" if extra_attrs else ""
     return (
         f'<picture>'
-        f'<source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="./assets/sheet/{asset_base}-mobile-dark.svg">'
         f'<source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/{asset_base}-dark.svg">'
-        f'<source media="(prefers-color-scheme: light) and (max-width: 600px)" srcset="./assets/sheet/{asset_base}-mobile-light.svg">'
-        f'<source media="(max-width: 600px)" srcset="./assets/sheet/{asset_base}-mobile-light.svg">'
         f'<img src="./assets/sheet/{asset_base}-light.svg" alt="{html.escape(alt)}"{attr_part}>'
         f"</picture>"
+    )
+
+
+def responsive_linked_picture(
+    href: str, asset_base: str, alt: str, extra_attrs: str = ""
+) -> str:
+    """Emit theme-fragmented links wrapping viewport-only <picture> blocks (avoids GitHub rewriting media)."""
+    attr_part = f" {extra_attrs}" if extra_attrs else ""
+    href_dark = f"{href}#gh-dark-mode-only" if href else "#gh-dark-mode-only"
+    href_light = f"{href}#gh-light-mode-only" if href else "#gh-light-mode-only"
+    alt_esc = html.escape(alt)
+    return (
+        f'<a href="{href_dark}"><picture>'
+        f'<source media="(max-width: 600px)" srcset="./assets/sheet/{asset_base}-mobile-dark.svg">'
+        f'<img src="./assets/sheet/{asset_base}-dark.svg" alt="{alt_esc}"{attr_part}>'
+        f"</picture></a>"
+        f'<a href="{href_light}"><picture>'
+        f'<source media="(max-width: 600px)" srcset="./assets/sheet/{asset_base}-mobile-light.svg">'
+        f'<img src="./assets/sheet/{asset_base}-light.svg" alt="{alt_esc}"{attr_part}>'
+        f"</picture></a>"
     )
 
 
@@ -1803,13 +1757,13 @@ def build_readme(data: dict, all_repos: list[dict[str, str | int]]) -> str:
     u = data["username"]
 
     tabs_html = "".join(
-        f'<a href="{href}">{picture_tag(f"tab-{key}", label, f"width=\"{pct}%\"")}</a>'
+        f'<a href="{href}">{theme_picture_tag(f"tab-{key}", label, f"width=\"{pct}%\"")}</a>'
         for key, label, pct, href in TABS
     )
 
     card_rows = [
         f'<p align="center">\n'
-        f'  <a href="{proj["url"]}">{picture_tag(f"card-{proj["name"]}", proj["name"], "width=\"100%\"")}</a>\n'
+        f'  {responsive_linked_picture(proj["url"], f"card-{proj["name"]}", proj["name"], "width=\"100%\"")}\n'
         f"</p>"
         for proj in PROJECTS
     ]
@@ -1834,7 +1788,7 @@ def build_readme(data: dict, all_repos: list[dict[str, str | int]]) -> str:
         )
 
     return f"""<p align="center">
-  <a href="https://github.com/{u}?tab=repositories">{picture_tag("hero", "Mohammed Elansary — elansary.xlsx", 'width="100%"')}</a>
+  {responsive_linked_picture(f"https://github.com/{u}?tab=repositories", "hero", "Mohammed Elansary — elansary.xlsx", 'width="100%"')}
 </p>
 
 <p align="center">
@@ -1844,7 +1798,7 @@ def build_readme(data: dict, all_repos: list[dict[str, str | int]]) -> str:
 <a id="projects"></a>
 
 <p align="center">
-  <a href="#user-content-projects">{picture_tag("label-projects", "Sheet: Projects", 'width="100%"')}</a>
+  {responsive_linked_picture("", "label-projects", "Sheet: Projects", 'width="100%"')}
 </p>
 
 {chr(10).join(card_rows)}
@@ -1852,21 +1806,21 @@ def build_readme(data: dict, all_repos: list[dict[str, str | int]]) -> str:
 <a id="stack"></a>
 
 <p align="center">
-  <a href="#user-content-stack">{picture_tag("label-stack", "Sheet: Stack", 'width="100%"')}</a>
+  {responsive_linked_picture("", "label-stack", "Sheet: Stack", 'width="100%"')}
 </p>
 
 <p align="center">
-  <a href="#user-content-stack">{picture_tag("stack", "Tech Stack", 'width="100%"')}</a>
+  {responsive_linked_picture("", "stack", "Tech Stack", 'width="100%"')}
 </p>
 
 <a id="activity"></a>
 
 <p align="center">
-  <a href="#user-content-activity">{picture_tag("label-activity", "Sheet: Activity", 'width="100%"')}</a>
+  {responsive_linked_picture("", "label-activity", "Sheet: Activity", 'width="100%"')}
 </p>
 
 <p align="center">
-  <a href="https://github.com/{u}?tab=overview">{picture_tag("contributions", "Contributions in the last year", 'width="100%"')}</a>
+  {responsive_linked_picture(f"https://github.com/{u}?tab=overview", "contributions", "Contributions in the last year", 'width="100%"')}
 </p>
 
 {chr(10).join(recent_lines)}
@@ -1912,10 +1866,6 @@ def main() -> None:
         for idx, (key, label, pct, _) in enumerate(TABS):
             (assets_dir / f"tab-{key}-{theme}.svg").write_text(
                 render_tab(theme, key, label, pct, idx), encoding="utf-8"
-            )
-            short_label, m_width = MOBILE_TAB_INFO[key]
-            (assets_dir / f"tab-{key}-mobile-{theme}.svg").write_text(
-                render_tab_mobile(theme, key, short_label, m_width, idx), encoding="utf-8"
             )
         (assets_dir / f"label-projects-{theme}.svg").write_text(
             render_label(theme, "Sheet: Projects", "A1:C2 · 3 workbooks"), encoding="utf-8"

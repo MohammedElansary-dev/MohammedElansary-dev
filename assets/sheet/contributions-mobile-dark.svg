@@ -16,8 +16,8 @@
 
     <rect x="0" y="176" width="420" height="40" fill="#111814" />
     <line x1="0" y1="176" x2="420" y2="176" stroke="#1c2420" stroke-width="1" />
-    <text x="12" y="192" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="700" fill="#33c481">=HEATMAP(365d)<tspan font-weight="500" fill="#8b949e"> · 846 contribs · 125 days</tspan></text>
-    <text x="12" y="208" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#8b949e">Last 22 wks · max 35/day</text>
+    <text x="12" y="192" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="700" fill="#33c481">=HEATMAP(365d)<tspan font-weight="500" fill="#8b949e"> · 846 contribs · 124 days</tspan></text>
+    <text x="12" y="208" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#8b949e">Last 22 wks · max 34/day</text>
 
     <text x="319" y="208" text-anchor="end" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="9.5" fill="#8b949e">Less</text>
     <rect x="324" y="200" width="9" height="9" rx="2" fill="#121915" /><rect x="335" y="200" width="9" height="9" rx="2" fill="#0e4429" /><rect x="346" y="200" width="9" height="9" rx="2" fill="#006d32" /><rect x="357" y="200" width="9" height="9" rx="2" fill="#26a641" /><rect x="368" y="200" width="9" height="9" rx="2" fill="#33c481" />
