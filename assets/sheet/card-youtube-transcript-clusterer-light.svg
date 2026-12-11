@@ -1,41 +1,41 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 170" width="500" height="170" role="img" aria-label="youtube-transcript-clusterer">
   <defs>
-    <clipPath id="sc-clip-1-light">
-      <rect x="8" y="1" width="491" height="168" rx="14" />
+    <clipPath id="sc-clip-2-light">
+      <rect x="1" y="1" width="491" height="168" rx="14" />
     </clipPath>
   </defs>
-  <g clip-path="url(#sc-clip-1-light)">
-    <rect x="8" y="1" width="491" height="168" rx="14" fill="#ffffff" />
-    <rect x="8" y="0" width="491" height="24" fill="#f3f2f1" />
-    <rect x="8" y="24" width="30" height="146" fill="#f3f2f1" />
+  <g clip-path="url(#sc-clip-2-light)">
+    <rect x="1" y="1" width="491" height="168" rx="14" fill="#ffffff" />
+    <rect x="1" y="0" width="491" height="24" fill="#f3f2f1" />
+    <rect x="1" y="24" width="30" height="146" fill="#f3f2f1" />
 
-    <line x1="38" y1="0" x2="38" y2="170" stroke="#e1dfdd" stroke-width="1" />
-    <line x1="256" y1="128" x2="256" y2="170" stroke="#e1dfdd" stroke-width="1" />
-    <line x1="473" y1="0" x2="473" y2="170" stroke="#e1dfdd" stroke-width="1" />
-    <line x1="8" y1="24" x2="499" y2="24" stroke="#e1dfdd" stroke-width="1" />
-    <line x1="8" y1="64" x2="499" y2="64" stroke="#e1dfdd" stroke-width="1" />
-    <line x1="8" y1="128" x2="499" y2="128" stroke="#e1dfdd" stroke-width="1" />
+    <line x1="31" y1="0" x2="31" y2="170" stroke="#e1dfdd" stroke-width="1" />
+    <line x1="249" y1="128" x2="249" y2="170" stroke="#e1dfdd" stroke-width="1" />
+    <line x1="466" y1="0" x2="466" y2="170" stroke="#e1dfdd" stroke-width="1" />
+    <line x1="1" y1="24" x2="492" y2="24" stroke="#e1dfdd" stroke-width="1" />
+    <line x1="1" y1="64" x2="492" y2="64" stroke="#e1dfdd" stroke-width="1" />
+    <line x1="1" y1="128" x2="492" y2="128" stroke="#e1dfdd" stroke-width="1" />
 
-    <text x="147.0" y="16" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#605e5c">A</text>
-    <text x="364.5" y="16" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#605e5c">B</text>
-    <text x="486.0" y="16" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#605e5c">C</text>
-    <text x="23" y="49" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#605e5c">1</text>
-    <text x="23" y="100" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#605e5c">2</text>
-    <text x="23" y="153" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#605e5c">3</text>
+    <text x="140.0" y="16" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#605e5c">A</text>
+    <text x="357.5" y="16" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#605e5c">B</text>
+    <text x="479.0" y="16" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#605e5c">C</text>
+    <text x="16" y="49" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#605e5c">1</text>
+    <text x="16" y="100" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#605e5c">2</text>
+    <text x="16" y="153" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#605e5c">3</text>
 
-    <rect x="38" y="24" width="435" height="40" fill="#107c41" fill-opacity="0.08" stroke="#107c41" stroke-width="1.6" />
-    <rect x="470" y="61" width="5" height="5" fill="#107c41" stroke="#ffffff" stroke-width="0.8" />
-    <text x="52" y="50" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18.5" font-weight="700" fill="#1f2328">youtube-transcript-clusterer</text>
+    <rect x="31" y="24" width="435" height="40" fill="#107c41" fill-opacity="0.08" stroke="#107c41" stroke-width="1.6" />
+    <rect x="463" y="61" width="5" height="5" fill="#107c41" stroke="#ffffff" stroke-width="0.8" />
+    <text x="45" y="50" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18.5" font-weight="700" fill="#1f2328">youtube-transcript-clusterer</text>
 
-    <text x="52" y="88" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#605e5c">Harvests YouTube transcripts, extracts insights</text><text x="52" y="108" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#605e5c">with LLMs, clusters them.</text>
+    <text x="45" y="88" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#605e5c">Harvests YouTube transcripts, extracts insights</text><text x="45" y="108" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#605e5c">with LLMs, clusters them.</text>
 
-    <text x="52" y="153" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#605e5c">lang</text>
-    <circle cx="96" cy="149" r="3.5" fill="#3572A5" />
-    <text x="106" y="153" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="600" fill="#1f2328">Python</text>
+    <text x="45" y="153" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#605e5c">lang</text>
+    <circle cx="89" cy="149" r="3.5" fill="#3572A5" />
+    <text x="99" y="153" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="600" fill="#1f2328">Python</text>
 
-    <text x="375" y="153" text-anchor="end" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#605e5c">★ 0</text>
-    <rect x="387" y="138" width="74" height="22" rx="6" fill="#107c41" fill-opacity="1" stroke="#107c41" stroke-width="1" />
-    <text x="424.0" y="153" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="700" fill="#ffffff">Open ↗</text>
+    <text x="368" y="153" text-anchor="end" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#605e5c">★ 0</text>
+    <rect x="380" y="138" width="74" height="22" rx="6" fill="#107c41" fill-opacity="1" stroke="#107c41" stroke-width="1" />
+    <text x="417.0" y="153" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="700" fill="#ffffff">Open ↗</text>
   </g>
-  <rect x="8" y="1" width="491" height="168" rx="14" fill="none" stroke="#d0d7de" stroke-width="1.2" />
+  <rect x="1" y="1" width="491" height="168" rx="14" fill="none" stroke="#d0d7de" stroke-width="1.2" />
 </svg>

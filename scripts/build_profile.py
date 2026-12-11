@@ -23,6 +23,16 @@ SANS_FONT = "Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
 
 PROJECTS: list[dict[str, str]] = [
     {
+        "name": "rip-it",
+        "desc": "Offline Android speech-to-text app: on-device transcripts from any video or audio link.",
+        "lang": "TypeScript",
+        "short_lang": "ts",
+        "lang_color": "#3178c6",
+        "stage": "DELIVER",
+        "stage_color": "#3fb950",
+        "url": "https://github.com/MohammedElansary-dev/rip-it",
+    },
+    {
         "name": "format-builder",
         "desc": "Visual builder for Excel custom number formats: financials, dates, KPIs.",
         "lang": "TypeScript",
@@ -62,16 +72,6 @@ PROJECTS: list[dict[str, str]] = [
         "stage": "PLATFORM",
         "stage_color": "#d29922",
         "url": "https://github.com/MohammedElansary-dev/Native_Termux",
-    },
-    {
-        "name": "amazon-extractor-extension",
-        "desc": "Turns Amazon search results into clean, LLM-ready Markdown.",
-        "lang": "JavaScript",
-        "short_lang": "js",
-        "lang_color": "#f1e05a",
-        "stage": "CAPTURE",
-        "stage_color": "#39c5ff",
-        "url": "https://github.com/MohammedElansary-dev/amazon-extractor-extension",
     },
     {
         "name": "ExportAsUTF8_ForOldOffice",
@@ -267,8 +267,8 @@ def fetch_github_data(username: str, token: str | None) -> dict:
         name = r["name"]
         raw_desc = (r.get("description") or "").strip()
         desc = " ".join((raw_desc or FALLBACK_DESCRIPTIONS.get(name, "Explore repository.")).split())
-        if len(desc) > 115:
-            desc = desc[:114].rstrip(" ,;:-") + "…"
+        if len(desc) > 140:
+            desc = desc[:139].rsplit(" ", 1)[0].rstrip(" ,;:-") + "…"
         pushed = r.get("pushed_at") or ""
         month_year = ""
         if pushed:

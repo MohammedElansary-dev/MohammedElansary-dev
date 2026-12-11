@@ -13,13 +13,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/MohammedElansary-dev/format-builder"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/card-format-builder-dark.svg"><img src="./assets/sheet/card-format-builder-light.svg" alt="format-builder" width="50%"></picture></a><a href="https://github.com/MohammedElansary-dev/youtube-transcript-clusterer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/card-youtube-transcript-clusterer-dark.svg"><img src="./assets/sheet/card-youtube-transcript-clusterer-light.svg" alt="youtube-transcript-clusterer" width="50%"></picture></a>
+  <a href="https://github.com/MohammedElansary-dev/rip-it"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/card-rip-it-dark.svg"><img src="./assets/sheet/card-rip-it-light.svg" alt="rip-it" width="50%"></picture></a><a href="https://github.com/MohammedElansary-dev/format-builder"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/card-format-builder-dark.svg"><img src="./assets/sheet/card-format-builder-light.svg" alt="format-builder" width="50%"></picture></a>
 </p>
 <p align="center">
-  <a href="https://github.com/MohammedElansary-dev/tradingview-strategy-scraper"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/card-tradingview-strategy-scraper-dark.svg"><img src="./assets/sheet/card-tradingview-strategy-scraper-light.svg" alt="tradingview-strategy-scraper" width="50%"></picture></a><a href="https://github.com/MohammedElansary-dev/Native_Termux"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/card-Native_Termux-dark.svg"><img src="./assets/sheet/card-Native_Termux-light.svg" alt="Native_Termux" width="50%"></picture></a>
+  <a href="https://github.com/MohammedElansary-dev/youtube-transcript-clusterer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/card-youtube-transcript-clusterer-dark.svg"><img src="./assets/sheet/card-youtube-transcript-clusterer-light.svg" alt="youtube-transcript-clusterer" width="50%"></picture></a><a href="https://github.com/MohammedElansary-dev/tradingview-strategy-scraper"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/card-tradingview-strategy-scraper-dark.svg"><img src="./assets/sheet/card-tradingview-strategy-scraper-light.svg" alt="tradingview-strategy-scraper" width="50%"></picture></a>
 </p>
 <p align="center">
-  <a href="https://github.com/MohammedElansary-dev/amazon-extractor-extension"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/card-amazon-extractor-extension-dark.svg"><img src="./assets/sheet/card-amazon-extractor-extension-light.svg" alt="amazon-extractor-extension" width="50%"></picture></a><a href="https://github.com/MohammedElansary-dev/ExportAsUTF8_ForOldOffice"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/card-ExportAsUTF8_ForOldOffice-dark.svg"><img src="./assets/sheet/card-ExportAsUTF8_ForOldOffice-light.svg" alt="ExportAsUTF8_ForOldOffice" width="50%"></picture></a>
+  <a href="https://github.com/MohammedElansary-dev/Native_Termux"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/card-Native_Termux-dark.svg"><img src="./assets/sheet/card-Native_Termux-light.svg" alt="Native_Termux" width="50%"></picture></a><a href="https://github.com/MohammedElansary-dev/ExportAsUTF8_ForOldOffice"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/card-ExportAsUTF8_ForOldOffice-dark.svg"><img src="./assets/sheet/card-ExportAsUTF8_ForOldOffice-light.svg" alt="ExportAsUTF8_ForOldOffice" width="50%"></picture></a>
 </p>
 
 <a id="stack"></a>
@@ -42,7 +42,7 @@
   <a href="https://github.com/MohammedElansary-dev?tab=overview"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/contributions-dark.svg"><img src="./assets/sheet/contributions-light.svg" alt="Contributions in the last year" width="100%"></picture></a>
 </p>
 
-- [**rip-it**](https://github.com/MohammedElansary-dev/rip-it) `TypeScript` — Offline Android speech-to-text app — share any video or audio link and get a transcript on-device. 100% private, f… *(Dec 2026)*
+- [**rip-it**](https://github.com/MohammedElansary-dev/rip-it) `TypeScript` — Offline Android speech-to-text app — share any video or audio link and get a transcript on-device. 100% private, free, and no ads. *(Dec 2026)*
 - [**tradingview-strategy-scraper**](https://github.com/MohammedElansary-dev/tradingview-strategy-scraper) `JavaScript` — Chrome Extension (Manifest V3) for extracting and structuring TradingView strategy data. *(Nov 2026)*
 - [**youtube-transcript-clusterer**](https://github.com/MohammedElansary-dev/youtube-transcript-clusterer) `Python` — Automated pipeline for batch-harvesting YouTube transcripts and LLM intelligence clustering. *(Nov 2026)*
 - [**fab-firefox-auto-claimer**](https://github.com/MohammedElansary-dev/fab-firefox-auto-claimer) `JavaScript` — Firefox WebExtension (Manifest V3) automating free asset claiming on Fab.com. *(Nov 2026)*

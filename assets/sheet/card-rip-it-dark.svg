@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 170" width="500" height="170" role="img" aria-label="amazon-extractor-extension">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 170" width="500" height="170" role="img" aria-label="rip-it">
   <defs>
-    <clipPath id="sc-clip-4-dark">
+    <clipPath id="sc-clip-0-dark">
       <rect x="1" y="1" width="491" height="168" rx="14" />
     </clipPath>
   </defs>
-  <g clip-path="url(#sc-clip-4-dark)">
+  <g clip-path="url(#sc-clip-0-dark)">
     <rect x="1" y="1" width="491" height="168" rx="14" fill="#0b0f0d" />
     <rect x="1" y="0" width="491" height="24" fill="#111814" />
     <rect x="1" y="24" width="30" height="146" fill="#111814" />
@@ -25,15 +25,15 @@
 
     <rect x="31" y="24" width="435" height="40" fill="#21a366" fill-opacity="0.08" stroke="#33c481" stroke-width="1.6" />
     <rect x="463" y="61" width="5" height="5" fill="#33c481" stroke="#0b0f0d" stroke-width="0.8" />
-    <text x="45" y="50" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18.5" font-weight="700" fill="#e6edf3">amazon-extractor-extension</text>
+    <text x="45" y="50" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18.5" font-weight="700" fill="#e6edf3">rip-it</text>
 
-    <text x="45" y="88" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#8b949e">Turns Amazon search results into clean,</text><text x="45" y="108" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#8b949e">LLM-ready Markdown.</text>
+    <text x="45" y="88" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#8b949e">Offline Android speech-to-text app: on-device</text><text x="45" y="108" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#8b949e">transcripts from any video or audio link.</text>
 
     <text x="45" y="153" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#6b7d73">lang</text>
-    <circle cx="89" cy="149" r="3.5" fill="#f1e05a" />
-    <text x="99" y="153" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="600" fill="#e6edf3">JavaScript</text>
+    <circle cx="89" cy="149" r="3.5" fill="#3178c6" />
+    <text x="99" y="153" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="600" fill="#e6edf3">TypeScript</text>
 
-    <text x="368" y="153" text-anchor="end" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#8b949e">★ 0</text>
+    <text x="368" y="153" text-anchor="end" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#8b949e">★ 1</text>
     <rect x="380" y="138" width="74" height="22" rx="6" fill="#21a366" fill-opacity="0.15" stroke="#33c481" stroke-width="1" />
     <text x="417.0" y="153" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="700" fill="#33c481">Open ↗</text>
   </g>
