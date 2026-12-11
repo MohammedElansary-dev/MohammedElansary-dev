@@ -590,9 +590,9 @@ def render_stack(theme: str, icons: dict[str, str]) -> str:
 
 TABS: list[tuple[str, str, int, str]] = [
     ("profile", "Profile", 92, "https://github.com/MohammedElansary-dev"),
-    ("projects", "Projects", 96, "#projects"),
-    ("stack", "Stack", 82, "#stack"),
-    ("activity", "Activity", 96, "#activity"),
+    ("projects", "Projects", 96, "#user-content-projects"),
+    ("stack", "Stack", 82, "#user-content-stack"),
+    ("activity", "Activity", 96, "#user-content-activity"),
     ("contact", "✉ Contact", 112, "mailto:MohammedElansary@proton.me"),
     ("demo", "▶ Live demo", 122, "https://mohammedelansary-dev.github.io/format-builder/"),
 ]
@@ -660,7 +660,7 @@ def build_readme(data: dict, all_repos: list[dict[str, str | int]]) -> str:
 <a id="projects"></a>
 
 <p align="center">
-  <a href="#projects">{picture_tag("label-projects", "Sheet: Projects", 'width="100%"')}</a>
+  <a href="#user-content-projects">{picture_tag("label-projects", "Sheet: Projects", 'width="100%"')}</a>
 </p>
 
 {chr(10).join(card_rows)}
@@ -668,17 +668,17 @@ def build_readme(data: dict, all_repos: list[dict[str, str | int]]) -> str:
 <a id="stack"></a>
 
 <p align="center">
-  <a href="#stack">{picture_tag("label-stack", "Sheet: Stack", 'width="100%"')}</a>
+  <a href="#user-content-stack">{picture_tag("label-stack", "Sheet: Stack", 'width="100%"')}</a>
 </p>
 
 <p align="center">
-  <a href="#stack">{picture_tag("stack", "Tech Stack", 'width="100%"')}</a>
+  <a href="#user-content-stack">{picture_tag("stack", "Tech Stack", 'width="100%"')}</a>
 </p>
 
 <a id="activity"></a>
 
 <p align="center">
-  <a href="#activity">{picture_tag("label-activity", "Sheet: Activity", 'width="100%"')}</a>
+  <a href="#user-content-activity">{picture_tag("label-activity", "Sheet: Activity", 'width="100%"')}</a>
 </p>
 
 {chr(10).join(recent_lines)}
@@ -836,11 +836,11 @@ def build_preview_html(
     <div class="readme-header">{html.escape(data["username"])} / README.md · interactive spreadsheet ({theme})</div>
     <div class="block"><a href="https://github.com/{data["username"]}?tab=repositories"><img src="{rel_prefix}/hero-{theme}.svg" alt="Hero" /></a></div>
     <div class="tabs">{tabs_html}</div>
-    <div id="projects" class="block"><a href="#projects"><img src="{rel_prefix}/label-projects-{theme}.svg" alt="Projects" /></a></div>
+    <div id="user-content-projects" class="block"><a href="#user-content-projects"><img src="{rel_prefix}/label-projects-{theme}.svg" alt="Projects" /></a></div>
     {''.join(card_rows_html)}
-    <div id="stack" class="block" style="margin-top: 16px;"><a href="#stack"><img src="{rel_prefix}/label-stack-{theme}.svg" alt="Stack" /></a></div>
-    <div class="block"><a href="#stack"><img src="{rel_prefix}/stack-{theme}.svg" alt="Stack Grid" /></a></div>
-    <div id="activity" class="block"><a href="#activity"><img src="{rel_prefix}/label-activity-{theme}.svg" alt="Activity" /></a></div>
+    <div id="user-content-stack" class="block" style="margin-top: 16px;"><a href="#user-content-stack"><img src="{rel_prefix}/label-stack-{theme}.svg" alt="Stack" /></a></div>
+    <div class="block"><a href="#user-content-stack"><img src="{rel_prefix}/stack-{theme}.svg" alt="Stack Grid" /></a></div>
+    <div id="user-content-activity" class="block"><a href="#user-content-activity"><img src="{rel_prefix}/label-activity-{theme}.svg" alt="Activity" /></a></div>
     <ul>{recent_html}</ul>
     <details>
       <summary><b>Open full sheet</b> — all {len(all_repos)} public repositories <code>=FILTER(repos, NOT(fork))</code></summary>

@@ -3,13 +3,13 @@
 </p>
 
 <p align="left">
-  <a href="https://github.com/MohammedElansary-dev"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/tab-profile-dark.svg"><img src="./assets/sheet/tab-profile-light.svg" alt="Profile" height="34"></picture></a> <a href="#projects"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/tab-projects-dark.svg"><img src="./assets/sheet/tab-projects-light.svg" alt="Projects" height="34"></picture></a> <a href="#stack"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/tab-stack-dark.svg"><img src="./assets/sheet/tab-stack-light.svg" alt="Stack" height="34"></picture></a> <a href="#activity"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/tab-activity-dark.svg"><img src="./assets/sheet/tab-activity-light.svg" alt="Activity" height="34"></picture></a> <a href="mailto:MohammedElansary@proton.me"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/tab-contact-dark.svg"><img src="./assets/sheet/tab-contact-light.svg" alt="✉ Contact" height="34"></picture></a> <a href="https://mohammedelansary-dev.github.io/format-builder/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/tab-demo-dark.svg"><img src="./assets/sheet/tab-demo-light.svg" alt="▶ Live demo" height="34"></picture></a>
+  <a href="https://github.com/MohammedElansary-dev"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/tab-profile-dark.svg"><img src="./assets/sheet/tab-profile-light.svg" alt="Profile" height="34"></picture></a> <a href="#user-content-projects"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/tab-projects-dark.svg"><img src="./assets/sheet/tab-projects-light.svg" alt="Projects" height="34"></picture></a> <a href="#user-content-stack"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/tab-stack-dark.svg"><img src="./assets/sheet/tab-stack-light.svg" alt="Stack" height="34"></picture></a> <a href="#user-content-activity"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/tab-activity-dark.svg"><img src="./assets/sheet/tab-activity-light.svg" alt="Activity" height="34"></picture></a> <a href="mailto:MohammedElansary@proton.me"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/tab-contact-dark.svg"><img src="./assets/sheet/tab-contact-light.svg" alt="✉ Contact" height="34"></picture></a> <a href="https://mohammedelansary-dev.github.io/format-builder/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/tab-demo-dark.svg"><img src="./assets/sheet/tab-demo-light.svg" alt="▶ Live demo" height="34"></picture></a>
 </p>
 
 <a id="projects"></a>
 
 <p align="center">
-  <a href="#projects"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/label-projects-dark.svg"><img src="./assets/sheet/label-projects-light.svg" alt="Sheet: Projects" width="100%"></picture></a>
+  <a href="#user-content-projects"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/label-projects-dark.svg"><img src="./assets/sheet/label-projects-light.svg" alt="Sheet: Projects" width="100%"></picture></a>
 </p>
 
 <p align="center">
@@ -25,17 +25,17 @@
 <a id="stack"></a>
 
 <p align="center">
-  <a href="#stack"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/label-stack-dark.svg"><img src="./assets/sheet/label-stack-light.svg" alt="Sheet: Stack" width="100%"></picture></a>
+  <a href="#user-content-stack"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/label-stack-dark.svg"><img src="./assets/sheet/label-stack-light.svg" alt="Sheet: Stack" width="100%"></picture></a>
 </p>
 
 <p align="center">
-  <a href="#stack"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/stack-dark.svg"><img src="./assets/sheet/stack-light.svg" alt="Tech Stack" width="100%"></picture></a>
+  <a href="#user-content-stack"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/stack-dark.svg"><img src="./assets/sheet/stack-light.svg" alt="Tech Stack" width="100%"></picture></a>
 </p>
 
 <a id="activity"></a>
 
 <p align="center">
-  <a href="#activity"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/label-activity-dark.svg"><img src="./assets/sheet/label-activity-light.svg" alt="Sheet: Activity" width="100%"></picture></a>
+  <a href="#user-content-activity"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/label-activity-dark.svg"><img src="./assets/sheet/label-activity-light.svg" alt="Sheet: Activity" width="100%"></picture></a>
 </p>
 
 - [**tradingview-strategy-scraper**](https://github.com/MohammedElansary-dev/tradingview-strategy-scraper) `JavaScript` — Chrome Extension (Manifest V3) for extracting and structuring TradingView strategy data. *(Nov 2026)*
