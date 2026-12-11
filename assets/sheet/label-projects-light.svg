@@ -9,7 +9,7 @@
     <rect x="14" y="6" width="184" height="37" rx="6" fill="#ffffff" stroke="#e1dfdd" stroke-width="1" />
     <rect x="14" y="40" width="184" height="3" fill="#107c41" />
     <text x="32" y="28" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="700" fill="#107c41">Sheet: Projects</text>
-    <text x="976" y="27" text-anchor="end" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#605e5c">A1:C3 · 6 workbooks</text>
+    <text x="976" y="27" text-anchor="end" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#605e5c">A1:C2 · 3 workbooks</text>
   </g>
   <rect x="1" y="1" width="998" height="42" rx="10" fill="none" stroke="#d0d7de" stroke-width="1.1" />
 </svg>

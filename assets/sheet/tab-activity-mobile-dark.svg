@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 71 42" width="71" height="42" role="img" aria-label="Log">
+  <defs>
+    <clipPath id="m-tab-clip-activity-dark">
+      <path d="M 2 7 Q 2 1 8 1 L 63 1 Q 69 1 69 7 L 69 41 L 2 41 Z" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#m-tab-clip-activity-dark)">
+    <rect x="2" y="0" width="67" height="42" fill="#111814" />
+    
+    <text x="35.5" y="26" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="600" fill="#6b7d73">Log</text>
+  </g>
+  <path d="M 2 7 Q 2 1 8 1 L 63 1 Q 69 1 69 7 L 69 41 L 2 41 Z" fill="none" stroke="#1c2420" stroke-width="1.2" />
+</svg>

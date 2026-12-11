@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 42" width="420" height="42" role="img" aria-label="Sheet: Activity">
+  <defs>
+    <clipPath id="m-lbl-clip-light">
+      <rect x="1" y="1" width="418" height="40" rx="10" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#m-lbl-clip-light)">
+    <rect x="1" y="1" width="418" height="40" rx="10" fill="#f3f2f1" />
+    <rect x="10" y="5" width="164" height="36" rx="6" fill="#ffffff" stroke="#e1dfdd" stroke-width="1" />
+    <rect x="10" y="38" width="164" height="3" fill="#107c41" />
+    <text x="24" y="27" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="700" fill="#107c41">Sheet: Activity</text>
+    <text x="408" y="26" text-anchor="end" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#605e5c">365d · live</text>
+  </g>
+  <rect x="1" y="1" width="418" height="40" rx="10" fill="none" stroke="#d0d7de" stroke-width="1.1" />
+</svg>

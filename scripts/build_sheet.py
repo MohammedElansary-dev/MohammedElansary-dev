@@ -46,27 +46,6 @@ PROJECTS: list[dict[str, str]] = [
         "lang_color": "#3572A5",
         "url": "https://github.com/MohammedElansary-dev/youtube-transcript-clusterer",
     },
-    {
-        "name": "tradingview-strategy-scraper",
-        "desc": "Chrome MV3 extension that extracts TradingView strategy reports into data.",
-        "lang": "JavaScript",
-        "lang_color": "#f1e05a",
-        "url": "https://github.com/MohammedElansary-dev/tradingview-strategy-scraper",
-    },
-    {
-        "name": "Native_Termux",
-        "desc": "One-script XFCE4 desktop on Android via Termux, with VNC, SSH and audio.",
-        "lang": "Shell",
-        "lang_color": "#89e051",
-        "url": "https://github.com/MohammedElansary-dev/Native_Termux",
-    },
-    {
-        "name": "ExportAsUTF8_ForOldOffice",
-        "desc": "UTF-8 CSV export for Excel 2010 that keeps Arabic text intact.",
-        "lang": "VBA",
-        "lang_color": "#867db1",
-        "url": "https://github.com/MohammedElansary-dev/ExportAsUTF8_ForOldOffice",
-    },
 ]
 
 STACK_GROUPS: list[tuple[str, list[tuple[str, str]]]] = [
@@ -941,6 +920,15 @@ TABS: list[tuple[str, str, int, str]] = [
     ("demo", "▶ Live demo", 19, "https://mohammedelansary-dev.github.io/format-builder/"),
 ]
 
+MOBILE_TAB_INFO: dict[str, tuple[str, int]] = {
+    "profile": ("Home", 63),
+    "projects": ("Work", 67),
+    "stack": ("Stack", 59),
+    "activity": ("Log", 71),
+    "contact": ("Mail", 80),
+    "demo": ("Demo", 80),
+}
+
 
 def render_tab(theme: str, key: str, label: str, pct: int, tab_idx: int) -> str:
     """Render an Excel-style clickable sheet tab SVG sized proportionally to pct*10 x 36."""
@@ -1018,71 +1006,60 @@ def render_label(theme: str, tab_name: str, right_hint: str) -> str:
 
 
 def render_card(theme: str, proj: dict[str, str], index: int, stars: int) -> str:
-    """Render a flush 500x170 mini-sheet project card SVG with an 8px inner gutter."""
+    """Render a full-width 1000x126 single-row Excel project card SVG."""
     p = PALETTES[theme]
-    is_left = index % 2 == 0
-    x0 = 1 if is_left else 8
-    card_w = 491
-    x1 = x0 + card_w
-
-    lines = wrap_lines(proj["desc"], 414, 13, is_mono=False, max_lines=2)
-    desc_svg = "".join(
-        f'<text x="{x0 + 44}" y="{88 + i * 20}" font-family="{SANS_FONT}" font-size="13" fill="{p["muted"]}">{html.escape(line)}</text>'
-        for i, line in enumerate(lines)
-    )
+    lines = wrap_lines(proj["desc"], 780, 14.5, is_mono=False, max_lines=1)
+    desc_line = lines[0] if lines else proj["desc"]
 
     is_demo = bool(proj.get("live"))
     btn_label = "Live demo ↗" if is_demo else "Open ↗"
-    btn_w = 104 if is_demo else 74
-    btn_x = x0 + 453 - btn_w
-    btn_y = 138
-    btn_h = 22
-    star_x = btn_x - 12
+    btn_w = 114 if is_demo else 84
+    btn_x = 954 - btn_w
+    btn_y = 82
+    btn_h = 26
 
-    col_a_end = x0 + 30
-    col_b_split = x0 + 248
-    col_c_start = x0 + 465
+    star_txt = f"★ {stars}"
+    star_w = len(star_txt) * 7.6
+    lang_x = 954 - star_w - 18
+    dot_cx = lang_x - len(proj["lang"]) * 7.6 - 10
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 170" width="500" height="170" role="img" aria-label="{html.escape(proj['name'])}">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 126" width="1000" height="126" role="img" aria-label="{html.escape(proj['name'])}">
   <defs>
     <clipPath id="sc-clip-{index}-{theme}">
-      <rect x="{x0}" y="1" width="{card_w}" height="168" rx="14" />
+      <rect x="1" y="1" width="998" height="124" rx="14" />
     </clipPath>
   </defs>
   <g clip-path="url(#sc-clip-{index}-{theme})">
-    <rect x="{x0}" y="1" width="{card_w}" height="168" rx="14" fill="{p['bg']}" />
-    <rect x="{x0}" y="0" width="{card_w}" height="24" fill="{p['header_bg']}" />
-    <rect x="{x0}" y="24" width="30" height="146" fill="{p['header_bg']}" />
+    <rect x="1" y="1" width="998" height="124" rx="14" fill="{p['bg']}" />
+    <rect x="0" y="0" width="1000" height="24" fill="{p['header_bg']}" />
+    <rect x="0" y="24" width="32" height="102" fill="{p['header_bg']}" />
 
-    <line x1="{col_a_end}" y1="0" x2="{col_a_end}" y2="170" stroke="{p['grid']}" stroke-width="1" />
-    <line x1="{col_b_split}" y1="128" x2="{col_b_split}" y2="170" stroke="{p['grid']}" stroke-width="1" />
-    <line x1="{col_c_start}" y1="0" x2="{col_c_start}" y2="170" stroke="{p['grid']}" stroke-width="1" />
-    <line x1="{x0}" y1="24" x2="{x1}" y2="24" stroke="{p['grid']}" stroke-width="1" />
-    <line x1="{x0}" y1="64" x2="{x1}" y2="64" stroke="{p['grid']}" stroke-width="1" />
-    <line x1="{x0}" y1="128" x2="{x1}" y2="128" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="32" y1="0" x2="32" y2="126" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="490" y1="0" x2="490" y2="24" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="972" y1="0" x2="972" y2="126" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="0" y1="24" x2="1000" y2="24" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="0" y1="66" x2="1000" y2="66" stroke="{p['grid']}" stroke-width="1" />
 
-    <text x="{(col_a_end + col_b_split) / 2:.1f}" y="16" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">A</text>
-    <text x="{(col_b_split + col_c_start) / 2:.1f}" y="16" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">B</text>
-    <text x="{(col_c_start + x1) / 2:.1f}" y="16" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">C</text>
-    <text x="{x0 + 15}" y="49" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">1</text>
-    <text x="{x0 + 15}" y="100" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">2</text>
-    <text x="{x0 + 15}" y="153" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">3</text>
+    <text x="261" y="16" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">A</text>
+    <text x="731" y="16" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">B</text>
+    <text x="986" y="16" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">C</text>
+    <text x="16" y="49" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">1</text>
+    <text x="16" y="99" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">2</text>
 
-    <rect x="{col_a_end}" y="24" width="{col_c_start - col_a_end}" height="40" fill="{p['sel_fill']}" fill-opacity="{p['sel_opacity']}" stroke="{p['accent']}" stroke-width="1.6" />
-    <rect x="{col_c_start - 3}" y="61" width="5" height="5" fill="{p['accent']}" stroke="{p['bg']}" stroke-width="0.8" />
-    <text x="{x0 + 44}" y="50" font-family="{SANS_FONT}" font-size="18.5" font-weight="700" fill="{p['text']}">{html.escape(proj['name'])}</text>
+    <rect x="32" y="24" width="940" height="42" fill="{p['sel_fill']}" fill-opacity="{p['sel_opacity']}" stroke="{p['accent']}" stroke-width="1.6" />
+    <rect x="969" y="63" width="5" height="5" fill="{p['accent']}" stroke="{p['bg']}" stroke-width="0.8" />
 
-    {desc_svg}
+    <text x="48" y="51" font-family="{SANS_FONT}" font-size="20" font-weight="700" fill="{p['text']}">{html.escape(proj['name'])}</text>
+    <circle cx="{dot_cx:.1f}" cy="45" r="4" fill="{proj['lang_color']}" />
+    <text x="{lang_x:.1f}" y="49" text-anchor="end" font-family="{MONO_FONT}" font-size="12.5" font-weight="600" fill="{p['text']}">{html.escape(proj['lang'])}</text>
+    <text x="954" y="49" text-anchor="end" font-family="{MONO_FONT}" font-size="12" fill="{p['muted']}">{html.escape(star_txt)}</text>
 
-    <text x="{x0 + 44}" y="153" font-family="{MONO_FONT}" font-size="11.5" fill="{p['header_text']}">lang</text>
-    <circle cx="{x0 + 88}" cy="149" r="3.5" fill="{proj['lang_color']}" />
-    <text x="{x0 + 98}" y="153" font-family="{MONO_FONT}" font-size="12" font-weight="600" fill="{p['text']}">{html.escape(proj['lang'])}</text>
+    <text x="48" y="100" font-family="{SANS_FONT}" font-size="14.5" fill="{p['muted']}">{html.escape(desc_line)}</text>
 
-    <text x="{star_x}" y="153" text-anchor="end" font-family="{MONO_FONT}" font-size="11.5" fill="{p['muted']}">★ {stars}</text>
-    <rect x="{btn_x}" y="{btn_y}" width="{btn_w}" height="{btn_h}" rx="6" fill="{p['btn_bg']}" fill-opacity="{p['btn_fill_opacity']}" stroke="{p['btn_border']}" stroke-width="1" />
-    <text x="{btn_x + btn_w / 2:.1f}" y="153" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" font-weight="700" fill="{p['btn_text']}">{html.escape(btn_label)}</text>
+    <rect x="{btn_x}" y="{btn_y}" width="{btn_w}" height="{btn_h}" rx="7" fill="{p['btn_bg']}" fill-opacity="{p['btn_fill_opacity']}" stroke="{p['btn_border']}" stroke-width="1" />
+    <text x="{btn_x + btn_w / 2:.1f}" y="99" text-anchor="middle" font-family="{MONO_FONT}" font-size="11.5" font-weight="700" fill="{p['btn_text']}">{html.escape(btn_label)}</text>
   </g>
-  <rect x="{x0}" y="1" width="{card_w}" height="168" rx="14" fill="none" stroke="{p['outer_border']}" stroke-width="1.2" />
+  <rect x="1" y="1" width="998" height="124" rx="14" fill="none" stroke="{p['outer_border']}" stroke-width="1.2" />
 </svg>
 """
 
@@ -1257,12 +1234,565 @@ def render_contributions(theme: str, data: dict) -> str:
 """
 
 
+def render_hero_mobile(theme: str, data: dict) -> str:
+    """Render mobile-optimized 420x344 interactive spreadsheet hero SVG."""
+    p = PALETTES[theme]
+    intro_formula = '=AUTOMATE("the boring stuff")'
+    f_vals, f_times = discrete_typing_values(intro_formula, 7.1, padding=3.0)
+    f_x_vals = ";".join(f"{114 + float(v):.1f}" for v in f_vals.split(";"))
+
+    total_repos = int(data["total_repos"])
+    public_repos = int(data["public_repos"])
+    private_repos = int(data["private_repos"])
+    a3_status = (
+        f"{total_repos} ({public_repos}p+{private_repos}pr)"
+        if private_repos > 0
+        else f"Count: {total_repos}"
+    )
+
+    if data["commits"] is not None:
+        a4_formula = "=CONTRIB(365)"
+        a4_val = str(data["commits"])
+        a4_status = f"Sum: {data['commits']}"
+    else:
+        a4_formula = "=FOCUS()"
+        a4_val = "AUTOMATE"
+        a4_status = "Value: AUTOMATE"
+
+    steps = [
+        ("A1:B1", '=AUTOMATE("the boring stuff")', "Ready", (34, 92, 386, 52), (34, 386), (92, 52)),
+        ("A3", "=COUNT(repos)", a3_status, (34, 188, 193, 60), (34, 193), (188, 60)),
+        ("B3", "=SUM(stars)", f"Sum: {data['total_stars']}", (227, 188, 193, 60), (227, 193), (188, 60)),
+        ("A4", a4_formula, a4_status, (34, 248, 193, 60), (34, 193), (248, 60)),
+        ("B4", "=YEAR(joined)", data["since"], (227, 248, 193, 60), (227, 193), (248, 60)),
+        ("A2:B2", "=ROLE()", "Ready", (34, 144, 386, 44), (34, 386), (144, 44)),
+    ]
+
+    n = len(steps)
+    kt = ";".join(f"{i / n:.4f}" for i in range(n))
+    dur = "12s"
+    begin = "2s"
+
+    sel_x = ";".join(str(s[3][0]) for s in steps)
+    sel_y = ";".join(str(s[3][1]) for s in steps)
+    sel_w = ";".join(str(s[3][2]) for s in steps)
+    sel_h = ";".join(str(s[3][3]) for s in steps)
+
+    hnd_x = ";".join(str(s[3][0] + s[3][2] - 3) for s in steps)
+    hnd_y = ";".join(str(s[3][1] + s[3][3] - 3) for s in steps)
+
+    col_hl_x = ";".join(str(s[4][0]) for s in steps)
+    col_hl_w = ";".join(str(s[4][1]) for s in steps)
+    row_hl_y = ";".join(str(s[5][0]) for s in steps)
+    row_hl_h = ";".join(str(s[5][1]) for s in steps)
+
+    ref_texts: list[str] = []
+    fx_texts: list[str] = []
+    st_texts: list[str] = []
+    for idx, (ref, fx, st, _, _, _) in enumerate(steps):
+        op_vals = ";".join("1" if j == idx else "0" for j in range(n))
+        anim = (
+            f'<animate attributeName="opacity" values="{op_vals}" keyTimes="{kt}" '
+            f'calcMode="discrete" dur="{dur}" begin="{begin}" repeatCount="indefinite" />'
+        )
+        ref_texts.append(
+            f'<text x="38" y="55" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" font-weight="700" fill="{p["text"]}" opacity="0">'
+            f"{html.escape(ref)}{anim}</text>"
+        )
+        fx_texts.append(
+            f'<text x="114" y="55" font-family="{MONO_FONT}" font-size="11.5" fill="{p["accent"]}" opacity="0">'
+            f"{html.escape(fx)}{anim}</text>"
+        )
+        st_texts.append(
+            f'<text x="408" y="332" text-anchor="end" font-family="{MONO_FONT}" font-size="11" font-weight="600" fill="{p["status_accent"]}" opacity="0">'
+            f"{html.escape(st)}{anim}</text>"
+        )
+
+    positions = [(s[3][0] + s[3][2] / 2.0 + 8.0, s[3][1] + s[3][3] / 2.0 + 5.0) for s in steps]
+    ptr_times: list[str] = ["0.0000"]
+    ptr_vals: list[str] = [f"{positions[0][0]:.1f},{positions[0][1]:.1f}"]
+    for i in range(1, n):
+        ptr_times.append(f"{(i - 0.35) / n:.4f}")
+        ptr_vals.append(f"{positions[i - 1][0]:.1f},{positions[i - 1][1]:.1f}")
+        ptr_times.append(f"{i / n:.4f}")
+        ptr_vals.append(f"{positions[i][0]:.1f},{positions[i][1]:.1f}")
+    ptr_times.append(f"{(n - 0.35) / n:.4f}")
+    ptr_vals.append(f"{positions[-1][0]:.1f},{positions[-1][1]:.1f}")
+    ptr_times.append("1.0000")
+    ptr_vals.append(f"{positions[0][0]:.1f},{positions[0][1]:.1f}")
+
+    ripples_svg = "".join(
+        f'<circle cx="{px:.1f}" cy="{py:.1f}" r="2" fill="none" stroke="{p["accent"]}" stroke-width="1.5" opacity="0">'
+        f'<animate attributeName="r" values="2;14;14" keyTimes="0;0.04;1" dur="{dur}" begin="{2 + idx * 2}s" repeatCount="indefinite" />'
+        f'<animate attributeName="opacity" values="0.7;0;0" keyTimes="0;0.04;1" dur="{dur}" begin="{2 + idx * 2}s" repeatCount="indefinite" />'
+        f"</circle>"
+        for idx, (px, py) in enumerate(positions)
+    )
+
+    if theme == "light":
+        title_badge = (
+            '<rect x="12" y="9" width="16" height="16" rx="3" fill="#ffffff" fill-opacity="0.2" />'
+            '<path d="M16 13h8v8h-8zM20 13v8M16 17h8" stroke="#ffffff" stroke-width="1.2" fill="none" />'
+            f'<text x="35" y="21" font-family="{MONO_FONT}" font-size="12" font-weight="700" fill="{p["title_bar_text"]}">elansary.xlsx</text>'
+        )
+    else:
+        title_badge = (
+            f'<rect x="12" y="6" width="128" height="28" rx="6" fill="{p["bg"]}" stroke="{p["grid"]}" stroke-width="1" />'
+            f'<circle cx="27" cy="20" r="3.5" fill="{p["accent2"]}" />'
+            f'<text x="38" y="24" font-family="{MONO_FONT}" font-size="11.5" font-weight="600" fill="{p["title_bar_text"]}">elansary.xlsx</text>'
+        )
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 344" width="420" height="344" role="img" aria-label="Mohammed Elansary — elansary.xlsx">
+  <defs>
+    <clipPath id="m-sheet-clip-{theme}">
+      <rect x="1" y="1" width="418" height="342" rx="14" />
+    </clipPath>
+    <clipPath id="m-fx-clip-{theme}">
+      <rect x="114" y="40" width="0" height="22">
+        <animate attributeName="width" values="{f_vals}" keyTimes="{f_times}" calcMode="discrete" dur="1.1s" begin="0.1s" fill="freeze" />
+      </rect>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#m-sheet-clip-{theme})">
+    <rect x="1" y="1" width="418" height="342" rx="14" fill="{p['bg']}" />
+
+    <rect x="0" y="0" width="420" height="34" fill="{p['title_bar']}" />
+    {title_badge}
+    <text x="408" y="21" text-anchor="end" font-family="{MONO_FONT}" font-size="10.5" fill="{p['title_bar_sub']}">Live API</text>
+
+    <rect x="0" y="34" width="420" height="34" fill="{p['formula_bar']}" />
+    <line x1="0" y1="34" x2="420" y2="34" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="0" y1="68" x2="420" y2="68" stroke="{p['grid']}" stroke-width="1" />
+
+    <rect x="10" y="39" width="56" height="24" rx="4" fill="{p['bg']}" stroke="{p['box_border']}" stroke-width="1" />
+    <text x="38" y="55" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" font-weight="700" fill="{p['text']}">A1:B1<set attributeName="opacity" to="0" begin="2s" fill="freeze" /></text>
+    {''.join(ref_texts)}
+
+    <rect x="72" y="39" width="28" height="24" rx="4" fill="{p['bg']}" stroke="{p['box_border']}" stroke-width="1" />
+    <text x="86" y="55" text-anchor="middle" font-family="{SANS_FONT}" font-size="12.5" font-style="italic" font-weight="700" fill="{p['accent']}">fx</text>
+
+    <rect x="106" y="39" width="304" height="24" rx="4" fill="{p['bg']}" stroke="{p['box_border']}" stroke-width="1" />
+    <g>
+      <set attributeName="opacity" to="0" begin="2s" fill="freeze" />
+      <g clip-path="url(#m-fx-clip-{theme})">
+        <text x="114" y="55" font-family="{MONO_FONT}" font-size="11.5" fill="{p['accent']}">{html.escape(intro_formula)}</text>
+      </g>
+      <rect x="114" y="43" width="2" height="15" fill="{p['accent']}">
+        <animate attributeName="x" values="{f_x_vals}" keyTimes="{f_times}" calcMode="discrete" dur="1.1s" begin="0.1s" fill="freeze" />
+        <animate attributeName="opacity" values="1;0;1" dur="0.9s" repeatCount="indefinite" />
+      </rect>
+    </g>
+    {''.join(fx_texts)}
+
+    <rect x="0" y="68" width="420" height="24" fill="{p['header_bg']}" />
+    <rect x="0" y="92" width="34" height="220" fill="{p['header_bg']}" />
+
+    <rect x="34" y="68" width="386" height="24" fill="{p['active_hdr_bg']}">
+      <animate attributeName="x" values="{col_hl_x}" keyTimes="{kt}" calcMode="discrete" dur="{dur}" begin="{begin}" repeatCount="indefinite" />
+      <animate attributeName="width" values="{col_hl_w}" keyTimes="{kt}" calcMode="discrete" dur="{dur}" begin="{begin}" repeatCount="indefinite" />
+    </rect>
+    <rect x="34" y="90" width="386" height="2" fill="{p['accent']}">
+      <animate attributeName="x" values="{col_hl_x}" keyTimes="{kt}" calcMode="discrete" dur="{dur}" begin="{begin}" repeatCount="indefinite" />
+      <animate attributeName="width" values="{col_hl_w}" keyTimes="{kt}" calcMode="discrete" dur="{dur}" begin="{begin}" repeatCount="indefinite" />
+    </rect>
+
+    <rect x="0" y="92" width="34" height="52" fill="{p['active_hdr_bg']}">
+      <animate attributeName="y" values="{row_hl_y}" keyTimes="{kt}" calcMode="discrete" dur="{dur}" begin="{begin}" repeatCount="indefinite" />
+      <animate attributeName="height" values="{row_hl_h}" keyTimes="{kt}" calcMode="discrete" dur="{dur}" begin="{begin}" repeatCount="indefinite" />
+    </rect>
+    <rect x="32" y="92" width="2" height="52" fill="{p['accent']}">
+      <animate attributeName="y" values="{row_hl_y}" keyTimes="{kt}" calcMode="discrete" dur="{dur}" begin="{begin}" repeatCount="indefinite" />
+      <animate attributeName="height" values="{row_hl_h}" keyTimes="{kt}" calcMode="discrete" dur="{dur}" begin="{begin}" repeatCount="indefinite" />
+    </rect>
+
+    <rect x="34" y="92" width="386" height="52" fill="{p['merged_bg']}" />
+    <line x1="34" y1="68" x2="34" y2="312" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="227" y1="68" x2="227" y2="92" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="227" y1="188" x2="227" y2="312" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="0" y1="92" x2="420" y2="92" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="0" y1="144" x2="420" y2="144" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="0" y1="188" x2="420" y2="188" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="0" y1="248" x2="420" y2="248" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="0" y1="308" x2="420" y2="308" stroke="{p['grid']}" stroke-width="1" />
+
+    <text x="130" y="84" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" font-weight="600" fill="{p['header_text']}">A</text>
+    <text x="323" y="84" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" font-weight="600" fill="{p['header_text']}">B</text>
+    <text x="17" y="122" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">1</text>
+    <text x="17" y="170" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">2</text>
+    <text x="17" y="222" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">3</text>
+    <text x="17" y="282" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">4</text>
+
+    <g opacity="0">
+      <animate attributeName="opacity" from="0" to="1" dur="0.28s" begin="1.2s" fill="freeze" />
+      <text x="46" y="127" font-family="{SANS_FONT}" font-size="27" font-weight="800" letter-spacing="-0.8" fill="{p['text']}">Mohammed Elansary</text>
+    </g>
+    <g opacity="0">
+      <animate attributeName="opacity" from="0" to="1" dur="0.28s" begin="1.4s" fill="freeze" />
+      <text x="46" y="162" font-family="{SANS_FONT}" font-size="12" font-weight="600" fill="{p['muted']}">Accountant · Full-Stack &amp; Automation Dev</text>
+      <text x="46" y="179" font-family="{SANS_FONT}" font-size="12" fill="{p['muted']}">I turn repetitive work into software.</text>
+    </g>
+    <g opacity="0">
+      <animate attributeName="opacity" from="0" to="1" dur="0.28s" begin="1.6s" fill="freeze" />
+      <text x="46" y="207" font-family="{MONO_FONT}" font-size="10.5" fill="{p['muted']}">=COUNT(repos)</text>
+      <text x="46" y="237" font-family="{SANS_FONT}" font-size="24" font-weight="700" fill="{p['text']}">{total_repos}</text>
+      <text x="239" y="207" font-family="{MONO_FONT}" font-size="10.5" fill="{p['muted']}">=SUM(stars)</text>
+      <text x="239" y="237" font-family="{SANS_FONT}" font-size="24" font-weight="700" fill="{p['text']}">{data['total_stars']}</text>
+    </g>
+    <g opacity="0">
+      <animate attributeName="opacity" from="0" to="1" dur="0.28s" begin="1.8s" fill="freeze" />
+      <text x="46" y="267" font-family="{MONO_FONT}" font-size="10.5" fill="{p['muted']}">{html.escape(a4_formula)}</text>
+      <text x="46" y="297" font-family="{SANS_FONT}" font-size="24" font-weight="700" fill="{p['green_val']}">{html.escape(a4_val)}</text>
+      <text x="239" y="267" font-family="{MONO_FONT}" font-size="10.5" fill="{p['muted']}">=YEAR(joined)</text>
+      <text x="239" y="297" font-family="{SANS_FONT}" font-size="24" font-weight="700" fill="{p['text']}">{html.escape(data['since'])}</text>
+    </g>
+
+    <rect x="34" y="92" width="386" height="52" fill="{p['sel_fill']}" fill-opacity="{p['sel_opacity']}" stroke="{p['accent']}" stroke-width="2">
+      <animate attributeName="x" values="{sel_x}" keyTimes="{kt}" calcMode="discrete" dur="{dur}" begin="{begin}" repeatCount="indefinite" />
+      <animate attributeName="y" values="{sel_y}" keyTimes="{kt}" calcMode="discrete" dur="{dur}" begin="{begin}" repeatCount="indefinite" />
+      <animate attributeName="width" values="{sel_w}" keyTimes="{kt}" calcMode="discrete" dur="{dur}" begin="{begin}" repeatCount="indefinite" />
+      <animate attributeName="height" values="{sel_h}" keyTimes="{kt}" calcMode="discrete" dur="{dur}" begin="{begin}" repeatCount="indefinite" />
+    </rect>
+    <rect x="417" y="141" width="6" height="6" fill="{p['accent']}" stroke="{p['bg']}" stroke-width="1">
+      <animate attributeName="x" values="{hnd_x}" keyTimes="{kt}" calcMode="discrete" dur="{dur}" begin="{begin}" repeatCount="indefinite" />
+      <animate attributeName="y" values="{hnd_y}" keyTimes="{kt}" calcMode="discrete" dur="{dur}" begin="{begin}" repeatCount="indefinite" />
+    </rect>
+
+    {ripples_svg}
+    <g opacity="0">
+      <set attributeName="opacity" to="1" begin="2s" fill="freeze" />
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="{';'.join(ptr_vals)}" keyTimes="{';'.join(ptr_times)}" calcMode="linear" dur="{dur}" begin="{begin}" repeatCount="indefinite" />
+        <path d="M 0 0 L 0 13.5 L 3.4 10.3 L 5.8 15 L 7.6 14.1 L 5.2 9.4 L 9.8 9.4 Z" fill="#ffffff" stroke="#1f2328" stroke-width="1.1" stroke-linejoin="round" />
+      </g>
+    </g>
+
+    <rect x="0" y="312" width="420" height="32" fill="{p['status_bg']}" />
+    <line x1="0" y1="312" x2="420" y2="312" stroke="{p['grid']}" stroke-width="1" />
+    <text x="12" y="332" font-family="{MONO_FONT}" font-size="11" fill="{p['status_text']}">Ready</text>
+    <text x="408" y="332" text-anchor="end" font-family="{MONO_FONT}" font-size="11" font-weight="600" fill="{p['status_accent']}">Ready<set attributeName="opacity" to="0" begin="2s" fill="freeze" /></text>
+    {''.join(st_texts)}
+  </g>
+  <rect x="1" y="1" width="418" height="342" rx="14" fill="none" stroke="{p['outer_border']}" stroke-width="1.2" />
+</svg>
+"""
+
+
+def render_tab_mobile(theme: str, key: str, short_label: str, total_w: int, tab_idx: int) -> str:
+    """Render a mobile sheet tab SVG sized to total_w x 42."""
+    p = PALETTES[theme]
+    left_pad = 1 if tab_idx == 0 else 2
+    right_pad = 1 if tab_idx == len(TABS) - 1 else 2
+    x0 = left_pad
+    x1 = total_w - right_pad
+    box_w = x1 - x0
+
+    is_active = key == "profile"
+    is_demo = key == "demo"
+
+    if is_active:
+        bg = p["bg"]
+        text_col = p["accent"]
+        border_col = p["outer_border"]
+        weight = "700"
+        bottom_bar = f'<rect x="{x0}" y="38" width="{box_w}" height="3" fill="{p["accent"]}" />'
+    elif is_demo:
+        bg = p["demo_tab_bg"]
+        text_col = p["demo_tab_text"]
+        border_col = p["demo_tab_border"]
+        weight = "700"
+        bottom_bar = ""
+    else:
+        bg = p["header_bg"]
+        text_col = p["header_text"]
+        border_col = p["outer_border"]
+        weight = "600"
+        bottom_bar = ""
+
+    path_d = (
+        f"M {x0} 7 Q {x0} 1 {x0 + 6} 1 L {x1 - 6} 1 "
+        f"Q {x1} 1 {x1} 7 L {x1} 41 L {x0} 41 Z"
+    )
+    center_x = (x0 + x1) / 2.0
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {total_w} 42" width="{total_w}" height="42" role="img" aria-label="{html.escape(short_label)}">
+  <defs>
+    <clipPath id="m-tab-clip-{key}-{theme}">
+      <path d="{path_d}" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#m-tab-clip-{key}-{theme})">
+    <rect x="{x0}" y="0" width="{box_w}" height="42" fill="{bg}" />
+    {bottom_bar}
+    <text x="{center_x:.1f}" y="26" text-anchor="middle" font-family="{MONO_FONT}" font-size="12.5" font-weight="{weight}" fill="{text_col}">{html.escape(short_label)}</text>
+  </g>
+  <path d="{path_d}" fill="none" stroke="{border_col}" stroke-width="1.2" />
+</svg>
+"""
+
+
+def render_label_mobile(theme: str, tab_name: str, short_hint: str) -> str:
+    """Render a mobile section sheet-tab header SVG (420x42)."""
+    p = PALETTES[theme]
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 42" width="420" height="42" role="img" aria-label="{html.escape(tab_name)}">
+  <defs>
+    <clipPath id="m-lbl-clip-{theme}">
+      <rect x="1" y="1" width="418" height="40" rx="10" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#m-lbl-clip-{theme})">
+    <rect x="1" y="1" width="418" height="40" rx="10" fill="{p['header_bg']}" />
+    <rect x="10" y="5" width="164" height="36" rx="6" fill="{p['bg']}" stroke="{p['grid']}" stroke-width="1" />
+    <rect x="10" y="38" width="164" height="3" fill="{p['accent']}" />
+    <text x="24" y="27" font-family="{MONO_FONT}" font-size="13" font-weight="700" fill="{p['accent']}">{html.escape(tab_name)}</text>
+    <text x="408" y="26" text-anchor="end" font-family="{MONO_FONT}" font-size="11.5" fill="{p['header_text']}">{html.escape(short_hint)}</text>
+  </g>
+  <rect x="1" y="1" width="418" height="40" rx="10" fill="none" stroke="{p['outer_border']}" stroke-width="1.1" />
+</svg>
+"""
+
+
+def render_card_mobile(theme: str, proj: dict[str, str], index: int, stars: int) -> str:
+    """Render a mobile-readable 420x154 Excel project card SVG."""
+    p = PALETTES[theme]
+    lines = wrap_lines(proj["desc"], 355, 13.5, is_mono=False, max_lines=2)
+    desc_svg = "".join(
+        f'<text x="40" y="{83 + i * 19}" font-family="{SANS_FONT}" font-size="13.5" fill="{p["muted"]}">{html.escape(line)}</text>'
+        for i, line in enumerate(lines)
+    )
+
+    is_demo = bool(proj.get("live"))
+    btn_label = "Live demo ↗" if is_demo else "Open ↗"
+    btn_w = 104 if is_demo else 74
+    btn_x = 406 - btn_w
+    btn_y = 123
+    btn_h = 22
+    star_x = btn_x - 12
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 154" width="420" height="154" role="img" aria-label="{html.escape(proj['name'])}">
+  <defs>
+    <clipPath id="m-sc-clip-{index}-{theme}">
+      <rect x="1" y="1" width="418" height="152" rx="14" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#m-sc-clip-{index}-{theme})">
+    <rect x="1" y="1" width="418" height="152" rx="14" fill="{p['bg']}" />
+    <rect x="0" y="0" width="420" height="22" fill="{p['header_bg']}" />
+    <rect x="0" y="22" width="28" height="132" fill="{p['header_bg']}" />
+
+    <line x1="28" y1="0" x2="28" y2="154" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="224" y1="0" x2="224" y2="22" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="224" y1="114" x2="224" y2="154" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="0" y1="22" x2="420" y2="22" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="0" y1="62" x2="420" y2="62" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="0" y1="114" x2="420" y2="114" stroke="{p['grid']}" stroke-width="1" />
+
+    <text x="126" y="15" text-anchor="middle" font-family="{MONO_FONT}" font-size="10.5" fill="{p['header_text']}">A</text>
+    <text x="322" y="15" text-anchor="middle" font-family="{MONO_FONT}" font-size="10.5" fill="{p['header_text']}">B</text>
+    <text x="14" y="47" text-anchor="middle" font-family="{MONO_FONT}" font-size="10.5" fill="{p['header_text']}">1</text>
+    <text x="14" y="92" text-anchor="middle" font-family="{MONO_FONT}" font-size="10.5" fill="{p['header_text']}">2</text>
+    <text x="14" y="138" text-anchor="middle" font-family="{MONO_FONT}" font-size="10.5" fill="{p['header_text']}">3</text>
+
+    <rect x="28" y="22" width="391" height="40" fill="{p['sel_fill']}" fill-opacity="{p['sel_opacity']}" stroke="{p['accent']}" stroke-width="1.6" />
+    <rect x="415" y="59" width="5" height="5" fill="{p['accent']}" stroke="{p['bg']}" stroke-width="0.8" />
+    <text x="40" y="48" font-family="{SANS_FONT}" font-size="17" font-weight="700" fill="{p['text']}">{html.escape(proj['name'])}</text>
+
+    {desc_svg}
+
+    <circle cx="44" cy="134" r="3.5" fill="{proj['lang_color']}" />
+    <text x="54" y="138" font-family="{MONO_FONT}" font-size="12" font-weight="600" fill="{p['text']}">{html.escape(proj['lang'])}</text>
+
+    <text x="{star_x}" y="138" text-anchor="end" font-family="{MONO_FONT}" font-size="11.5" fill="{p['muted']}">★ {stars}</text>
+    <rect x="{btn_x}" y="{btn_y}" width="{btn_w}" height="{btn_h}" rx="6" fill="{p['btn_bg']}" fill-opacity="{p['btn_fill_opacity']}" stroke="{p['btn_border']}" stroke-width="1" />
+    <text x="{btn_x + btn_w / 2:.1f}" y="138" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" font-weight="700" fill="{p['btn_text']}">{html.escape(btn_label)}</text>
+  </g>
+  <rect x="1" y="1" width="418" height="152" rx="14" fill="none" stroke="{p['outer_border']}" stroke-width="1.2" />
+</svg>
+"""
+
+
+def render_stack_mobile(theme: str, icons: dict[str, str]) -> str:
+    """Render a 2-column mobile Excel tech stack sheet SVG (420x416)."""
+    p = PALETTES[theme]
+    parts: list[str] = [
+        f'<rect x="0" y="0" width="420" height="24" fill="{p["header_bg"]}" />',
+        f'<rect x="0" y="24" width="28" height="392" fill="{p["header_bg"]}" />',
+        f'<line x1="28" y1="0" x2="28" y2="416" stroke="{p["grid"]}" stroke-width="1" />',
+        f'<line x1="224" y1="0" x2="224" y2="416" stroke="{p["grid"]}" stroke-width="1" />',
+        f'<line x1="0" y1="24" x2="420" y2="24" stroke="{p["grid"]}" stroke-width="1" />',
+        f'<text x="126" y="16" text-anchor="middle" font-family="{MONO_FONT}" font-size="10.5" font-weight="600" fill="{p["header_text"]}">A</text>',
+        f'<text x="322" y="16" text-anchor="middle" font-family="{MONO_FONT}" font-size="10.5" font-weight="600" fill="{p["header_text"]}">B</text>',
+    ]
+
+    y = 24
+    row_num = 1
+    for cat, items in STACK_GROUPS:
+        parts.append(f'<rect x="28" y="{y}" width="392" height="26" fill="{p["merged_bg"]}" />')
+        parts.append(
+            f'<text x="14" y="{y + 17}" text-anchor="middle" font-family="{MONO_FONT}" font-size="10" fill="{p["header_text"]}">{row_num}</text>'
+        )
+        parts.append(
+            f'<text x="40" y="{y + 17}" font-family="{MONO_FONT}" font-size="11.5" font-weight="700" fill="{p["accent"]}">{html.escape(cat)}</text>'
+        )
+        y += 26
+        row_num += 1
+        parts.append(f'<line x1="0" y1="{y}" x2="420" y2="{y}" stroke="{p["grid"]}" stroke-width="1" />')
+
+        for i in range(0, len(items), 2):
+            parts.append(
+                f'<text x="14" y="{y + 20}" text-anchor="middle" font-family="{MONO_FONT}" font-size="10" fill="{p["header_text"]}">{row_num}</text>'
+            )
+            for col_idx in range(2):
+                if i + col_idx < len(items):
+                    slug, label = items[i + col_idx]
+                    cx = 28 + col_idx * 196
+                    parts.append(render_icon(icons, slug, cx + 12, y + 8, 16, p["icon"]))
+                    parts.append(
+                        f'<text x="{cx + 36}" y="{y + 21}" font-family="{SANS_FONT}" font-size="13" font-weight="500" fill="{p["text"]}">{html.escape(label)}</text>'
+                    )
+            y += 32
+            row_num += 1
+            parts.append(f'<line x1="0" y1="{y}" x2="420" y2="{y}" stroke="{p["grid"]}" stroke-width="1" />')
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 416" width="420" height="416" role="img" aria-label="Tech Stack Sheet">
+  <defs>
+    <clipPath id="m-stack-clip-{theme}">
+      <rect x="1" y="1" width="418" height="414" rx="14" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#m-stack-clip-{theme})">
+    <rect x="1" y="1" width="418" height="414" rx="14" fill="{p['bg']}" />
+    {''.join(parts)}
+  </g>
+  <rect x="1" y="1" width="418" height="414" rx="14" fill="none" stroke="{p['outer_border']}" stroke-width="1.2" />
+</svg>
+"""
+
+
+def render_contributions_mobile(theme: str, data: dict) -> str:
+    """Render a mobile-readable 22-week Excel heatmap SVG (420x216)."""
+    p = PALETTES[theme]
+    levels = HEATMAP_LEVELS[theme]
+    cal = data["calendar"]
+    all_weeks = cal.get("weeks") or []
+    weeks = all_weeks[-22:] if len(all_weeks) > 22 else all_weeks
+    num_weeks = max(1, len(weeks))
+
+    grid_x0 = 36.0
+    grid_x1 = 408.0
+    grid_y0 = 26.0
+    row_h = 21.0
+    grid_y1 = grid_y0 + 7 * row_h  # 173
+    col_w = (grid_x1 - grid_x0) / num_weeks
+    sq = 13.0
+
+    gridlines: list[str] = [
+        f'<line x1="0" y1="{grid_y0}" x2="420" y2="{grid_y0}" stroke="{p["grid"]}" stroke-width="1" />',
+        f'<line x1="{grid_x0}" y1="0" x2="{grid_x0}" y2="176" stroke="{p["grid"]}" stroke-width="1" />',
+    ]
+    for r in range(1, 8):
+        ry = grid_y0 + r * row_h
+        gridlines.append(
+            f'<line x1="0" y1="{ry:.1f}" x2="420" y2="{ry:.1f}" stroke="{p["grid"]}" stroke-opacity="0.55" stroke-width="1" />'
+        )
+    for w_idx in range(1, num_weeks):
+        vx = grid_x0 + w_idx * col_w
+        gridlines.append(
+            f'<line x1="{vx:.2f}" y1="{grid_y0}" x2="{vx:.2f}" y2="{grid_y1:.1f}" stroke="{p["grid"]}" stroke-opacity="0.45" stroke-width="1" />'
+        )
+
+    day_labels = [(1, "Mon"), (3, "Wed"), (5, "Fri")]
+    row_labels_svg = "".join(
+        f'<text x="18" y="{grid_y0 + row_idx * row_h + 14.5:.1f}" text-anchor="middle" '
+        f'font-family="{MONO_FONT}" font-size="10" fill="{p["header_text"]}">{label}</text>'
+        for row_idx, label in day_labels
+    )
+
+    month_labels_svg: list[str] = []
+    cells_svg: list[str] = []
+    last_month = ""
+    last_label_col = -99
+
+    for w_idx, week in enumerate(weeks):
+        days = week.get("contributionDays") or []
+        cell_x = grid_x0 + w_idx * col_w + (col_w - sq) / 2.0
+        if days:
+            first_date = str(days[0].get("date") or "")
+            if len(first_date) >= 7:
+                ym = first_date[:7]
+                if ym != last_month:
+                    last_month = ym
+                    if w_idx - last_label_col >= 3:
+                        mon = datetime.strptime(ym, "%Y-%m").strftime("%b")
+                        month_labels_svg.append(
+                            f'<text x="{grid_x0 + w_idx * col_w + 2:.2f}" y="17" '
+                            f'font-family="{MONO_FONT}" font-size="10.5" font-weight="600" fill="{p["header_text"]}">{mon}</text>'
+                        )
+                        last_label_col = w_idx
+
+        for d in days:
+            date_str = str(d.get("date") or "")
+            if len(date_str) == 10:
+                wd = (datetime.strptime(date_str, "%Y-%m-%d").weekday() + 1) % 7
+            else:
+                wd = days.index(d) % 7
+            cell_y = grid_y0 + wd * row_h + (row_h - sq) / 2.0
+            lvl = str(d.get("contributionLevel") or "NONE")
+            fill = levels.get(lvl, levels["NONE"])
+            cells_svg.append(
+                f'<rect x="{cell_x:.2f}" y="{cell_y:.2f}" width="{sq}" height="{sq}" rx="3" fill="{fill}" />'
+            )
+
+    total_c = int(cal.get("totalContributions", 0))
+    active_days = int(cal.get("active_days", 0))
+    best_day = int(cal.get("best_day", 0))
+    line1_summary = f" · {total_c} contribs · {active_days} days"
+    line2_left = f"Last 22 wks · max {best_day}/day"
+
+    legend_rects = "".join(
+        f'<rect x="{324 + idx * 11}" y="200" width="9" height="9" rx="2" fill="{levels[lvl]}" />'
+        for idx, lvl in enumerate(LEVEL_ORDER)
+    )
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 216" width="420" height="216" role="img" aria-label="Contributions in the last year">
+  <defs>
+    <clipPath id="m-contrib-clip-{theme}">
+      <rect x="1" y="1" width="418" height="214" rx="14" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#m-contrib-clip-{theme})">
+    <rect x="1" y="1" width="418" height="214" rx="14" fill="{p['bg']}" />
+    <rect x="0" y="0" width="420" height="26" fill="{p['header_bg']}" />
+    <rect x="0" y="26" width="36" height="150" fill="{p['header_bg']}" />
+
+    {''.join(gridlines)}
+    {row_labels_svg}
+    {''.join(month_labels_svg)}
+    {''.join(cells_svg)}
+
+    <rect x="0" y="176" width="420" height="40" fill="{p['status_bg']}" />
+    <line x1="0" y1="176" x2="420" y2="176" stroke="{p['grid']}" stroke-width="1" />
+    <text x="12" y="192" font-family="{MONO_FONT}" font-size="10.5" font-weight="700" fill="{p['accent']}">=HEATMAP(365d)<tspan font-weight="500" fill="{p['muted']}">{html.escape(line1_summary)}</tspan></text>
+    <text x="12" y="208" font-family="{MONO_FONT}" font-size="10" fill="{p['muted']}">{html.escape(line2_left)}</text>
+
+    <text x="319" y="208" text-anchor="end" font-family="{MONO_FONT}" font-size="9.5" fill="{p['muted']}">Less</text>
+    {legend_rects}
+    <text x="408" y="208" text-anchor="end" font-family="{MONO_FONT}" font-size="9.5" fill="{p['muted']}">More</text>
+  </g>
+  <rect x="1" y="1" width="418" height="214" rx="14" fill="none" stroke="{p['outer_border']}" stroke-width="1.2" />
+</svg>
+"""
+
+
 def picture_tag(asset_base: str, alt: str, extra_attrs: str = "") -> str:
-    """Return a <picture> block that adapts cleanly to GitHub dark and light mode."""
+    """Return a <picture> block adapting to both GitHub dark/light theme and mobile viewports."""
     attr_part = f" {extra_attrs}" if extra_attrs else ""
     return (
         f'<picture>'
+        f'<source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="./assets/sheet/{asset_base}-mobile-dark.svg">'
         f'<source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/{asset_base}-dark.svg">'
+        f'<source media="(prefers-color-scheme: light) and (max-width: 600px)" srcset="./assets/sheet/{asset_base}-mobile-light.svg">'
+        f'<source media="(max-width: 600px)" srcset="./assets/sheet/{asset_base}-mobile-light.svg">'
         f'<img src="./assets/sheet/{asset_base}-light.svg" alt="{html.escape(alt)}"{attr_part}>'
         f"</picture>"
     )
@@ -1277,17 +1807,12 @@ def build_readme(data: dict, all_repos: list[dict[str, str | int]]) -> str:
         for key, label, pct, href in TABS
     )
 
-    card_rows: list[str] = []
-    for i in range(0, len(PROJECTS), 2):
-        left = PROJECTS[i]
-        right = PROJECTS[i + 1]
-        row = (
-            f'<p align="center">\n'
-            f'  <a href="{left["url"]}">{picture_tag(f"card-{left["name"]}", left["name"], "width=\"50%\"")}</a>'
-            f'<a href="{right["url"]}">{picture_tag(f"card-{right["name"]}", right["name"], "width=\"50%\"")}</a>\n'
-            f"</p>"
-        )
-        card_rows.append(row)
+    card_rows = [
+        f'<p align="center">\n'
+        f'  <a href="{proj["url"]}">{picture_tag(f"card-{proj["name"]}", proj["name"], "width=\"100%\"")}</a>\n'
+        f"</p>"
+        for proj in PROJECTS
+    ]
 
     recent_lines: list[str] = []
     for item in data["recent"]:
@@ -1381,30 +1906,55 @@ def main() -> None:
 
     for theme in ("light", "dark"):
         (assets_dir / f"hero-{theme}.svg").write_text(render_hero(theme, data), encoding="utf-8")
+        (assets_dir / f"hero-mobile-{theme}.svg").write_text(
+            render_hero_mobile(theme, data), encoding="utf-8"
+        )
         for idx, (key, label, pct, _) in enumerate(TABS):
             (assets_dir / f"tab-{key}-{theme}.svg").write_text(
                 render_tab(theme, key, label, pct, idx), encoding="utf-8"
             )
+            short_label, m_width = MOBILE_TAB_INFO[key]
+            (assets_dir / f"tab-{key}-mobile-{theme}.svg").write_text(
+                render_tab_mobile(theme, key, short_label, m_width, idx), encoding="utf-8"
+            )
         (assets_dir / f"label-projects-{theme}.svg").write_text(
-            render_label(theme, "Sheet: Projects", "A1:C3 · 6 workbooks"), encoding="utf-8"
+            render_label(theme, "Sheet: Projects", "A1:C2 · 3 workbooks"), encoding="utf-8"
+        )
+        (assets_dir / f"label-projects-mobile-{theme}.svg").write_text(
+            render_label_mobile(theme, "Sheet: Projects", "3 workbooks"), encoding="utf-8"
         )
         (assets_dir / f"label-stack-{theme}.svg").write_text(
             render_label(theme, "Sheet: Stack", "4 categories · 17 tools"), encoding="utf-8"
         )
+        (assets_dir / f"label-stack-mobile-{theme}.svg").write_text(
+            render_label_mobile(theme, "Sheet: Stack", "17 tools"), encoding="utf-8"
+        )
         (assets_dir / f"label-activity-{theme}.svg").write_text(
             render_label(theme, "Sheet: Activity", "HEATMAP(365d) · SORT(pushed_at, -1)"),
             encoding="utf-8",
+        )
+        (assets_dir / f"label-activity-mobile-{theme}.svg").write_text(
+            render_label_mobile(theme, "Sheet: Activity", "365d · live"), encoding="utf-8"
         )
         for idx, proj in enumerate(PROJECTS):
             stars = data["stars_by_name"].get(proj["name"], 0)
             (assets_dir / f"card-{proj['name']}-{theme}.svg").write_text(
                 render_card(theme, proj, idx, stars), encoding="utf-8"
             )
+            (assets_dir / f"card-{proj['name']}-mobile-{theme}.svg").write_text(
+                render_card_mobile(theme, proj, idx, stars), encoding="utf-8"
+            )
         (assets_dir / f"stack-{theme}.svg").write_text(
             render_stack(theme, icons), encoding="utf-8"
         )
+        (assets_dir / f"stack-mobile-{theme}.svg").write_text(
+            render_stack_mobile(theme, icons), encoding="utf-8"
+        )
         (assets_dir / f"contributions-{theme}.svg").write_text(
             render_contributions(theme, data), encoding="utf-8"
+        )
+        (assets_dir / f"contributions-mobile-{theme}.svg").write_text(
+            render_contributions_mobile(theme, data), encoding="utf-8"
         )
 
     readme_path.write_text(build_readme(data, all_repos), encoding="utf-8")
