@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 82 34" width="82" height="34" role="img" aria-label="Stack">
+  <defs>
+    <clipPath id="tab-clip-stack-dark">
+      <path d="M 1 7 Q 1 1 7 1 L 75 1 Q 81 1 81 7 L 81 33 L 1 33 Z" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#tab-clip-stack-dark)">
+    <rect x="0" y="0" width="82" height="34" fill="#111814" />
+    
+    <text x="41.0" y="21" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="600" fill="#6b7d73">Stack</text>
+  </g>
+  <path d="M 1 7 Q 1 1 7 1 L 75 1 Q 81 1 81 7 L 81 33 L 1 33 Z" fill="none" stroke="#1c2420" stroke-width="1.2" />
+</svg>

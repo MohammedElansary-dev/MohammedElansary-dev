@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 34" width="96" height="34" role="img" aria-label="Projects">
+  <defs>
+    <clipPath id="tab-clip-projects-light">
+      <path d="M 1 7 Q 1 1 7 1 L 89 1 Q 95 1 95 7 L 95 33 L 1 33 Z" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#tab-clip-projects-light)">
+    <rect x="0" y="0" width="96" height="34" fill="#f3f2f1" />
+    
+    <text x="48.0" y="21" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="600" fill="#605e5c">Projects</text>
+  </g>
+  <path d="M 1 7 Q 1 1 7 1 L 89 1 Q 95 1 95 7 L 95 33 L 1 33 Z" fill="none" stroke="#d0d7de" stroke-width="1.2" />
+</svg>

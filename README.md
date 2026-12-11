@@ -1,96 +1,71 @@
-<div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/header-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/header-light.svg" />
-    <img alt="Mohammed Elansary — Full-Stack & Automation Developer" src="./assets/header-dark.svg" width="100%" />
-  </picture>
-</div>
-
 <p align="center">
-  <a href="mailto:MohammedElansary@proton.me">
-    <img src="https://img.shields.io/badge/Email-MohammedElansary%40proton.me-10b981?style=flat-square&logo=protonmail&logoColor=white" alt="Email Mohammed Elansary" />
-  </a>
-  <a href="https://mohammedelansary-dev.github.io/format-builder/">
-    <img src="https://img.shields.io/badge/Live_Demo-Format_Builder-0284c7?style=flat-square&logo=googlechrome&logoColor=white" alt="Format Builder Live Demo" />
-  </a>
-  <a href="https://github.com/MohammedElansary-dev?tab=repositories">
-    <img src="https://img.shields.io/badge/GitHub-MohammedElansary--dev-1f2328?style=flat-square&logo=github&logoColor=white" alt="GitHub Repositories" />
-  </a>
+  <a href="https://github.com/MohammedElansary-dev?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/hero-dark.svg"><img src="./assets/sheet/hero-light.svg" alt="Mohammed Elansary — elansary.xlsx" width="100%"></picture></a>
 </p>
 
-<!-- Optional links: uncomment and replace URLs when ready
-<p align="center">
-  <a href="https://www.linkedin.com/in/YOUR-HANDLE/">
-    <img src="https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat-square&logo=linkedin&logoColor=white" alt="LinkedIn" />
-  </a>
-  <a href="https://your-portfolio-url.com/">
-    <img src="https://img.shields.io/badge/Portfolio-Visit-10b981?style=flat-square&logo=vercel&logoColor=white" alt="Portfolio" />
-  </a>
-  <a href="https://x.com/YOUR-HANDLE">
-    <img src="https://img.shields.io/badge/X-Follow-1f2328?style=flat-square&logo=x&logoColor=white" alt="X" />
-  </a>
+<p align="left">
+  <a href="https://github.com/MohammedElansary-dev"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/tab-profile-dark.svg"><img src="./assets/sheet/tab-profile-light.svg" alt="Profile" height="34"></picture></a> <a href="#projects"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/tab-projects-dark.svg"><img src="./assets/sheet/tab-projects-light.svg" alt="Projects" height="34"></picture></a> <a href="#stack"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/tab-stack-dark.svg"><img src="./assets/sheet/tab-stack-light.svg" alt="Stack" height="34"></picture></a> <a href="#activity"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/tab-activity-dark.svg"><img src="./assets/sheet/tab-activity-light.svg" alt="Activity" height="34"></picture></a> <a href="mailto:MohammedElansary@proton.me"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/tab-contact-dark.svg"><img src="./assets/sheet/tab-contact-light.svg" alt="✉ Contact" height="34"></picture></a> <a href="https://mohammedelansary-dev.github.io/format-builder/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/tab-demo-dark.svg"><img src="./assets/sheet/tab-demo-light.svg" alt="▶ Live demo" height="34"></picture></a>
 </p>
--->
 
-### About
-
-I'm a Full-Stack & Automation Developer focused on turning repetitive manual workflows into fast, reliable software. My work spans TypeScript web tools, Chrome & Firefox extensions, Python/LLM data pipelines, Excel/VBA enterprise utilities, and Linux/Android tooling. I care about clean interfaces, pragmatic engineering, and shipping tools that save people real time.
-
----
-
-### Featured Projects
-
-| Project | What It Does | Stack |
-| :--- | :--- | :--- |
-| [**Format Builder**](https://github.com/MohammedElansary-dev/format-builder) · [Live Demo](https://mohammedelansary-dev.github.io/format-builder/) | Visual UI to construct complex Excel custom number formats for financials, dates, durations & KPI dashboards | `TypeScript` |
-| [**YouTube Transcript Clusterer**](https://github.com/MohammedElansary-dev/youtube-transcript-clusterer) | End-to-end automated pipeline for batch-harvesting YouTube transcripts & LLM-driven intelligence clustering | `Python` |
-| [**TradingView Strategy Scraper**](https://github.com/MohammedElansary-dev/tradingview-strategy-scraper) | Chrome Extension (Manifest V3) for extracting and structuring TradingView strategy metrics | `JavaScript` |
-| [**Native Termux**](https://github.com/MohammedElansary-dev/Native_Termux) | Automated installer setting up a full XFCE4 desktop on Android via Termux with VNC, SSH & audio fixes | `Shell` |
-| [**Amazon Extractor Extension**](https://github.com/MohammedElansary-dev/amazon-extractor-extension) | Chrome Extension (Manifest V3) extracting Amazon search results into clean Markdown for LLMs | `JavaScript` |
-| [**Excel & Office VBA Toolkit**](https://github.com/MohammedElansary-dev/ExportAsUTF8_ForOldOffice) | Practical macros including [UTF-8 CSV Exporter](https://github.com/MohammedElansary-dev/ExportAsUTF8_ForOldOffice), [One-Click Workbook Version Control](https://github.com/MohammedElansary-dev/ExcelVersionControl), and [Table-to-Sheet Data Bridge](https://github.com/MohammedElansary-dev/TableToSheetDataBridge) | `VBA` |
-
----
-
-### Tech Stack
+<a id="projects"></a>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=ts,js,py,svelte,astro,html,css,cs,bash&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://skillicons.dev/icons?i=ts,js,py,svelte,astro,html,css,cs,bash&theme=light" />
-    <img alt="Languages and Web Technologies" src="https://skillicons.dev/icons?i=ts,js,py,svelte,astro,html,css,cs,bash&theme=dark" />
-  </picture>
-  <br />
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=nodejs,git,github,linux,vscode,androidstudio,powershell&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://skillicons.dev/icons?i=nodejs,git,github,linux,vscode,androidstudio,powershell&theme=light" />
-    <img alt="Tools and Platforms" src="https://skillicons.dev/icons?i=nodejs,git,github,linux,vscode,androidstudio,powershell&theme=dark" />
-  </picture>
+  <a href="#projects"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/label-projects-dark.svg"><img src="./assets/sheet/label-projects-light.svg" alt="Sheet: Projects" width="100%"></picture></a>
 </p>
 
 <p align="center">
-  <em>+ Excel VBA &amp; Browser Extensions (Manifest V3)</em>
+  <a href="https://github.com/MohammedElansary-dev/format-builder"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/card-format-builder-dark.svg"><img src="./assets/sheet/card-format-builder-light.svg" alt="format-builder" width="48%"></picture></a> <a href="https://github.com/MohammedElansary-dev/youtube-transcript-clusterer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/card-youtube-transcript-clusterer-dark.svg"><img src="./assets/sheet/card-youtube-transcript-clusterer-light.svg" alt="youtube-transcript-clusterer" width="48%"></picture></a>
+</p>
+<p align="center">
+  <a href="https://github.com/MohammedElansary-dev/tradingview-strategy-scraper"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/card-tradingview-strategy-scraper-dark.svg"><img src="./assets/sheet/card-tradingview-strategy-scraper-light.svg" alt="tradingview-strategy-scraper" width="48%"></picture></a> <a href="https://github.com/MohammedElansary-dev/Native_Termux"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/card-Native_Termux-dark.svg"><img src="./assets/sheet/card-Native_Termux-light.svg" alt="Native_Termux" width="48%"></picture></a>
+</p>
+<p align="center">
+  <a href="https://github.com/MohammedElansary-dev/amazon-extractor-extension"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/card-amazon-extractor-extension-dark.svg"><img src="./assets/sheet/card-amazon-extractor-extension-light.svg" alt="amazon-extractor-extension" width="48%"></picture></a> <a href="https://github.com/MohammedElansary-dev/ExportAsUTF8_ForOldOffice"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/card-ExportAsUTF8_ForOldOffice-dark.svg"><img src="./assets/sheet/card-ExportAsUTF8_ForOldOffice-light.svg" alt="ExportAsUTF8_ForOldOffice" width="48%"></picture></a>
 </p>
 
----
+<a id="stack"></a>
 
-### GitHub Snapshot
+<p align="center">
+  <a href="#stack"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/label-stack-dark.svg"><img src="./assets/sheet/label-stack-light.svg" alt="Sheet: Stack" width="100%"></picture></a>
+</p>
 
-<div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/stats-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/stats-light.svg" />
-    <img alt="Mohammed Elansary GitHub Snapshot" src="./assets/stats-dark.svg" width="100%" />
-  </picture>
-</div>
+<p align="center">
+  <a href="#stack"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/stack-dark.svg"><img src="./assets/sheet/stack-light.svg" alt="Tech Stack" width="100%"></picture></a>
+</p>
 
----
+<a id="activity"></a>
 
-### Recently Updated
+<p align="center">
+  <a href="#activity"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/sheet/label-activity-dark.svg"><img src="./assets/sheet/label-activity-light.svg" alt="Sheet: Activity" width="100%"></picture></a>
+</p>
 
-<!-- RECENT_ACTIVITY:START -->
 - [**tradingview-strategy-scraper**](https://github.com/MohammedElansary-dev/tradingview-strategy-scraper) `JavaScript` — Chrome Extension (Manifest V3) for extracting and structuring TradingView strategy data. *(Nov 2026)*
 - [**youtube-transcript-clusterer**](https://github.com/MohammedElansary-dev/youtube-transcript-clusterer) `Python` — Automated pipeline for batch-harvesting YouTube transcripts and LLM intelligence clustering. *(Nov 2026)*
 - [**fab-firefox-auto-claimer**](https://github.com/MohammedElansary-dev/fab-firefox-auto-claimer) `JavaScript` — Firefox WebExtension (Manifest V3) automating free asset claiming on Fab.com. *(Nov 2026)*
 - [**amazon-extractor-extension**](https://github.com/MohammedElansary-dev/amazon-extractor-extension) `JavaScript` — Chrome Extension (Manifest V3) extracting Amazon search results into Markdown for LLMs. *(Nov 2026)*
 - [**AutoReplace_TextWithCode_OnChange**](https://github.com/MohammedElansary-dev/AutoReplace_TextWithCode_OnChange) `VBA` — Excel VBA script that auto-replaces user text with standardized codes from a lookup table. *(Feb 2026)*
-<!-- RECENT_ACTIVITY:END -->
+
+<details>
+<summary><b>Open full sheet</b> — all 16 public repositories <code>=FILTER(repos, NOT(fork))</code></summary>
+
+| # | Repository | Lang | ★ | Updated | What it does |
+| ---: | :--- | :--- | ---: | :--- | :--- |
+| 1 | [**tradingview-strategy-scraper**](https://github.com/MohammedElansary-dev/tradingview-strategy-scraper) | `JavaScript` | 0 | 2026-11-14 | Chrome Extension (Manifest V3) for extracting and structuring TradingView strategy data. |
+| 2 | [**youtube-transcript-clusterer**](https://github.com/MohammedElansary-dev/youtube-transcript-clusterer) | `Python` | 0 | 2026-11-14 | Automated pipeline for batch-harvesting YouTube transcripts and LLM intelligence clusteri… |
+| 3 | [**fab-firefox-auto-claimer**](https://github.com/MohammedElansary-dev/fab-firefox-auto-claimer) | `JavaScript` | 0 | 2026-11-14 | Firefox WebExtension (Manifest V3) automating free asset claiming on Fab.com. |
+| 4 | [**amazon-extractor-extension**](https://github.com/MohammedElansary-dev/amazon-extractor-extension) | `JavaScript` | 0 | 2026-11-14 | Chrome Extension (Manifest V3) extracting Amazon search results into Markdown for LLMs. |
+| 5 | [**AutoReplace_TextWithCode_OnChange**](https://github.com/MohammedElansary-dev/AutoReplace_TextWithCode_OnChange) | `VBA` | 2 | 2026-02-15 | Excel VBA script that auto-replaces user text with standardized codes from a lookup table. |
+| 6 | [**SaveAsCSVWithoutOpeningit**](https://github.com/MohammedElansary-dev/SaveAsCSVWithoutOpeningit) | `VBA` | 2 | 2026-02-15 | Excel VBA macro to export the active worksheet as a timestamped UTF-8 CSV file. |
+| 7 | [**format-builder**](https://github.com/MohammedElansary-dev/format-builder) | `TypeScript` | 1 | 2026-02-15 | The Excel Format Builder provides a modern UI to visually construct complex Excel formats… |
+| 8 | [**ExportAsUTF8_ForOldOffice**](https://github.com/MohammedElansary-dev/ExportAsUTF8_ForOldOffice) | `VBA` | 1 | 2026-01-15 | Fix Excel 2010's lack of UTF-8 support. This VBA macro uses ADODB.Stream to export clean… |
+| 9 | [**Native_Termux**](https://github.com/MohammedElansary-dev/Native_Termux) | `Shell` | 1 | 2026-01-13 | A fast, minimal, and automated script to install a full-featured XFCE4 desktop environmen… |
+| 10 | [**vid-clipper**](https://github.com/MohammedElansary-dev/vid-clipper) | `HTML` | 1 | 2025-10-05 | Lightweight web tool for clipping and working with video segments in the browser. |
+| 11 | [**DistanceFromColumnA**](https://github.com/MohammedElansary-dev/DistanceFromColumnA) | `Visual Basic 6.0` | 2 | 2025-06-26 | Visual Basic utility for computing column-relative distances in spreadsheet workflows. |
+| 12 | [**TableToSheetDataBridge**](https://github.com/MohammedElansary-dev/TableToSheetDataBridge) | `VBA` | 2 | 2025-06-26 | Excel VBA utility to map and copy structured Excel Table (ListObject) data across sheets. |
+| 13 | [**ExcelVersionControl**](https://github.com/MohammedElansary-dev/ExcelVersionControl) | `VBA` | 2 | 2025-06-26 | This is a plug-and-play Excel VBA macro that allows users to back up their current workbo… |
+| 14 | [**disscord-themes**](https://github.com/MohammedElansary-dev/disscord-themes) | `CSS` | 1 | 2023-08-01 | Custom CSS themes and visual tweaks for Discord. |
+| 15 | [**custom_dwm**](https://github.com/MohammedElansary-dev/custom_dwm) | `—` | 1 | 2023-07-31 | a custom dwm |
+| 16 | [**r-place-Egypt-2023**](https://github.com/MohammedElansary-dev/r-place-Egypt-2023) | `—` | 0 | 2023-07-21 | — |
+
+</details>
+
+<p align="center"><sub>This sheet recalculates daily via GitHub Actions · <a href="mailto:MohammedElansary@proton.me">MohammedElansary@proton.me</a></sub></p>
