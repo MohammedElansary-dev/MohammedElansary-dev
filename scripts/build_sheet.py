@@ -8,28 +8,119 @@ import html
 import json
 import os
 from pathlib import Path
-import sys
+import urllib.request
+import xml.etree.ElementTree as ET
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT_DIR = SCRIPT_DIR.parent
+ICONS_DIR = SCRIPT_DIR / "icons"
 META_PATH = ROOT_DIR / "data" / "profile_meta.json"
 CALENDAR_CACHE_PATH = ROOT_DIR / "data" / "calendar_cache.json"
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-from build_profile import (  # noqa: E402
-    FALLBACK_DESCRIPTIONS,
-    MONO_FONT,
-    PROJECTS,
-    SANS_FONT,
-    STACK_GROUPS,
-    api_request,
-    discrete_typing_values,
-    fetch_github_data,
-    load_icon_paths,
-    render_icon,
-    wrap_lines,
+MONO_FONT = (
+    "ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, "
+    "Menlo, Consolas, 'Liberation Mono', monospace"
 )
+SANS_FONT = "Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
+
+PROJECTS: list[dict[str, str]] = [
+    {
+        "name": "rip-it",
+        "desc": "Offline Android speech-to-text app: on-device transcripts from any video or audio link.",
+        "lang": "TypeScript",
+        "lang_color": "#3178c6",
+        "url": "https://github.com/MohammedElansary-dev/rip-it",
+    },
+    {
+        "name": "format-builder",
+        "desc": "Visual builder for Excel custom number formats: financials, dates, KPIs.",
+        "lang": "TypeScript",
+        "lang_color": "#3178c6",
+        "url": "https://github.com/MohammedElansary-dev/format-builder",
+        "live": "https://mohammedelansary-dev.github.io/format-builder/",
+    },
+    {
+        "name": "youtube-transcript-clusterer",
+        "desc": "Harvests YouTube transcripts, extracts insights with LLMs, clusters them.",
+        "lang": "Python",
+        "lang_color": "#3572A5",
+        "url": "https://github.com/MohammedElansary-dev/youtube-transcript-clusterer",
+    },
+    {
+        "name": "tradingview-strategy-scraper",
+        "desc": "Chrome MV3 extension that extracts TradingView strategy reports into data.",
+        "lang": "JavaScript",
+        "lang_color": "#f1e05a",
+        "url": "https://github.com/MohammedElansary-dev/tradingview-strategy-scraper",
+    },
+    {
+        "name": "Native_Termux",
+        "desc": "One-script XFCE4 desktop on Android via Termux, with VNC, SSH and audio.",
+        "lang": "Shell",
+        "lang_color": "#89e051",
+        "url": "https://github.com/MohammedElansary-dev/Native_Termux",
+    },
+    {
+        "name": "ExportAsUTF8_ForOldOffice",
+        "desc": "UTF-8 CSV export for Excel 2010 that keeps Arabic text intact.",
+        "lang": "VBA",
+        "lang_color": "#867db1",
+        "url": "https://github.com/MohammedElansary-dev/ExportAsUTF8_ForOldOffice",
+    },
+]
+
+STACK_GROUPS: list[tuple[str, list[tuple[str, str]]]] = [
+    (
+        "Languages",
+        [
+            ("typescript", "TypeScript"),
+            ("javascript", "JavaScript"),
+            ("python", "Python"),
+            ("gnubash", "Bash / Shell"),
+            ("microsoftexcel", "VBA / Excel"),
+        ],
+    ),
+    (
+        "Web",
+        [
+            ("svelte", "Svelte"),
+            ("astro", "Astro"),
+            ("nodedotjs", "Node.js"),
+            ("tailwindcss", "Tailwind CSS"),
+        ],
+    ),
+    (
+        "Automation & AI",
+        [
+            ("googlechrome", "Chrome ext"),
+            ("firefoxbrowser", "Firefox ext"),
+            ("openai", "OpenAI"),
+            ("ollama", "Ollama"),
+        ],
+    ),
+    (
+        "Systems",
+        [
+            ("linux", "Linux"),
+            ("android", "Android"),
+            ("git", "Git"),
+            ("sqlite", "SQLite"),
+        ],
+    ),
+]
+
+FALLBACK_DESCRIPTIONS: dict[str, str] = {
+    "youtube-transcript-clusterer": "Automated pipeline for batch-harvesting YouTube transcripts and LLM intelligence clustering.",
+    "tradingview-strategy-scraper": "Chrome Extension (Manifest V3) for extracting and structuring TradingView strategy data.",
+    "amazon-extractor-extension": "Chrome Extension (Manifest V3) extracting Amazon search results into Markdown for LLMs.",
+    "fab-firefox-auto-claimer": "Firefox WebExtension (Manifest V3) automating free asset claiming on Fab.com.",
+    "AutoReplace_TextWithCode_OnChange": "Excel VBA script that auto-replaces user text with standardized codes from a lookup table.",
+    "SaveAsCSVWithoutOpeningit": "Excel VBA macro to export the active worksheet as a timestamped UTF-8 CSV file.",
+    "TableToSheetDataBridge": "Excel VBA utility to map and copy structured Excel Table (ListObject) data across sheets.",
+    "vid-clipper": "Lightweight web tool for clipping and working with video segments in the browser.",
+    "DistanceFromColumnA": "Visual Basic utility for computing column-relative distances in spreadsheet workflows.",
+    "disscord-themes": "Custom CSS themes and visual tweaks for Discord.",
+}
 
 PALETTES: dict[str, dict[str, str]] = {
     "light": {
@@ -124,6 +215,172 @@ LEVEL_ORDER = [
     "THIRD_QUARTILE",
     "FOURTH_QUARTILE",
 ]
+
+
+def load_icon_paths() -> dict[str, str]:
+    """Read Simple Icons SVG <path d> strings from scripts/icons/."""
+    paths: dict[str, str] = {}
+    for svg_file in sorted(ICONS_DIR.glob("*.svg")):
+        tree = ET.parse(svg_file)
+        root = tree.getroot()
+        for elem in root.iter():
+            if elem.tag.endswith("path") and "d" in elem.attrib:
+                paths[svg_file.stem] = elem.attrib["d"]
+                break
+    return paths
+
+
+def render_icon(
+    icons: dict[str, str],
+    slug: str,
+    x: float,
+    y: float,
+    size: float,
+    color: str,
+    opacity: float = 1.0,
+) -> str:
+    """Render a 24x24 Simple Icon path scaled and positioned at (x, y)."""
+    d = icons[slug]
+    scale = size / 24.0
+    op_attr = f' opacity="{opacity:.2f}"' if opacity < 1.0 else ""
+    return (
+        f'<g transform="translate({x:.2f},{y:.2f}) scale({scale:.4f})"{op_attr}>'
+        f'<path d="{d}" fill="{color}" />'
+        f"</g>"
+    )
+
+
+def wrap_lines(
+    text: str, max_width_px: float, font_size: float, is_mono: bool = False, max_lines: int = 2
+) -> list[str]:
+    """Wrap text into at most max_lines based on conservative character width estimates."""
+    char_factor = 0.62 if is_mono else 0.56
+    usable_px = max_width_px * 0.85
+    max_chars = max(12, int(usable_px / (font_size * char_factor)))
+
+    words = text.split()
+    lines: list[str] = []
+    current = ""
+    for word in words:
+        candidate = f"{current} {word}".strip()
+        if len(candidate) <= max_chars:
+            current = candidate
+        else:
+            if current:
+                lines.append(current)
+            current = word
+            if len(lines) == max_lines:
+                break
+    if current and len(lines) < max_lines:
+        lines.append(current)
+
+    if len(lines) == max_lines:
+        joined = " ".join(lines)
+        if len(joined) < len(" ".join(words)) and len(lines[-1]) > 3:
+            lines[-1] = lines[-1][: max(1, max_chars - 1)].rstrip(" ,;:-") + "…"
+    return lines
+
+
+def api_request(url: str, token: str | None, data: bytes | None = None) -> dict | list:
+    """Make a GitHub REST or GraphQL request."""
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "MohammedElansary-profile-builder",
+    }
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=headers)
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def fetch_github_data(username: str, token: str | None) -> dict:
+    """Fetch live user stats, repo stars, and recent non-fork activity once."""
+    user = api_request(f"https://api.github.com/users/{username}", token)
+    repos = api_request(
+        f"https://api.github.com/users/{username}/repos?sort=pushed&per_page=100&type=owner",
+        token,
+    )
+    assert isinstance(user, dict) and isinstance(repos, list)
+
+    public_repos = int(user.get("public_repos", 0))
+    total_stars = sum(int(r.get("stargazers_count", 0)) for r in repos)
+    since = str(user.get("created_at", ""))[:4] or "2023"
+
+    stars_by_name = {r["name"]: int(r.get("stargazers_count", 0)) for r in repos}
+
+    non_fork = [
+        r
+        for r in repos
+        if not r.get("fork") and r.get("name", "").lower() != username.lower()
+    ]
+    non_fork.sort(key=lambda r: r.get("pushed_at") or "", reverse=True)
+
+    commits: int | None = None
+    if token:
+        try:
+            gql_body = json.dumps(
+                {
+                    "query": (
+                        "query($login:String!){user(login:$login){"
+                        "contributionsCollection{contributionCalendar{totalContributions}}}}"
+                    ),
+                    "variables": {"login": username},
+                }
+            ).encode("utf-8")
+            gql = api_request("https://api.github.com/graphql", token, data=gql_body)
+            if isinstance(gql, dict):
+                commits = int(
+                    gql["data"]["user"]["contributionsCollection"][
+                        "contributionCalendar"
+                    ]["totalContributions"]
+                )
+        except Exception:
+            commits = None
+
+    recent_items: list[dict[str, str]] = []
+    for r in non_fork[:5]:
+        name = r["name"]
+        raw_desc = (r.get("description") or "").strip()
+        desc = " ".join((raw_desc or FALLBACK_DESCRIPTIONS.get(name, "Explore repository.")).split())
+        if len(desc) > 140:
+            desc = desc[:139].rsplit(" ", 1)[0].rstrip(" ,;:-") + "…"
+        pushed = r.get("pushed_at") or ""
+        month_year = ""
+        if pushed:
+            dt = datetime.fromisoformat(pushed.replace("Z", "+00:00"))
+            month_year = dt.strftime("%b %Y")
+        recent_items.append(
+            {
+                "name": name,
+                "url": r["html_url"],
+                "lang": r.get("language") or "",
+                "desc": desc,
+                "date": month_year,
+            }
+        )
+
+    return {
+        "username": username,
+        "public_repos": public_repos,
+        "total_stars": total_stars,
+        "since": since,
+        "commits": commits,
+        "stars_by_name": stars_by_name,
+        "recent": recent_items,
+    }
+
+
+def discrete_typing_values(text: str, char_width: float, padding: float = 4.0) -> tuple[str, str]:
+    """Return (values_str, keyTimes_str) for discrete per-character clipPath width."""
+    n = len(text)
+    if n == 0:
+        return "0", "0"
+    vals = [f"{i * char_width + (padding if i == n else 0):.1f}" for i in range(n + 1)]
+    times = [f"{i / n:.4f}" for i in range(n + 1)]
+    return ";".join(vals), ";".join(times)
 
 
 def fetch_private_commit_counts(
@@ -1100,171 +1357,10 @@ def build_readme(data: dict, all_repos: list[dict[str, str | int]]) -> str:
 """
 
 
-def build_preview_html(
-    theme: str, data: dict, all_repos: list[dict[str, str | int]], rel_prefix: str
-) -> str:
-    """Render a local GitHub-like preview HTML page for visual QA."""
-    if theme == "dark":
-        page_bg = "#0d1117"
-        box_border = "#30363d"
-        text_col = "#e6edf3"
-        muted_col = "#8b949e"
-        link_col = "#58a6ff"
-        code_bg = "rgba(110,118,129,0.4)"
-        tr_alt = "#161b22"
-        tbl_border = "#30363d"
-    else:
-        page_bg = "#ffffff"
-        box_border = "#d0d7de"
-        text_col = "#1f2328"
-        muted_col = "#605e5c"
-        link_col = "#0969da"
-        code_bg = "rgba(175,184,193,0.2)"
-        tr_alt = "#f6f8fa"
-        tbl_border = "#d0d7de"
-
-    tabs_html = "".join(
-        f'<a href="{href}"><img src="{rel_prefix}/tab-{key}-{theme}.svg" alt="{html.escape(label)}" width="{pct}%" /></a>'
-        for key, label, pct, href in TABS
-    )
-
-    card_rows_html: list[str] = []
-    for i in range(0, len(PROJECTS), 2):
-        left = PROJECTS[i]
-        right = PROJECTS[i + 1]
-        card_rows_html.append(
-            f'<p class="card-row">'
-            f'<a href="{left["url"]}"><img src="{rel_prefix}/card-{left["name"]}-{theme}.svg" alt="{left["name"]}" width="50%" /></a>'
-            f'<a href="{right["url"]}"><img src="{rel_prefix}/card-{right["name"]}-{theme}.svg" alt="{right["name"]}" width="50%" /></a>'
-            f"</p>"
-        )
-
-    recent_html = "\n".join(
-        f'<li><a href="{html.escape(item["url"])}"><strong>{html.escape(item["name"])}</strong></a>'
-        + (f' <code>{html.escape(item["lang"])}</code>' if item["lang"] else "")
-        + f' — {html.escape(item["desc"])}'
-        + (f' <em>({html.escape(item["date"])})</em>' if item["date"] else "")
-        + "</li>"
-        for item in data["recent"]
-    )
-
-    table_rows_html = "\n".join(
-        f'<tr>'
-        f'<td class="num">{idx}</td>'
-        f'<td><a href="{html.escape(str(r["url"]))}"><strong>{html.escape(str(r["name"]))}</strong></a></td>'
-        f'<td><code>{html.escape(str(r["lang"]))}</code></td>'
-        f'<td class="num">{r["stars"]}</td>'
-        f'<td>{html.escape(str(r["pushed"]))}</td>'
-        f'<td>{html.escape(str(r["desc"]))}</td>'
-        f"</tr>"
-        for idx, r in enumerate(all_repos, start=1)
-    )
-
-    details_table = f"""<table>
-  <thead>
-    <tr><th class="num">#</th><th>Repository</th><th>Lang</th><th class="num">★</th><th>Updated</th><th>What it does</th></tr>
-  </thead>
-  <tbody>
-    {table_rows_html}
-  </tbody>
-</table>"""
-
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <title>elansary.xlsx — Preview ({theme})</title>
-  <style>
-    * {{ box-sizing: border-box; }}
-    body {{
-      margin: 0;
-      padding: 24px 16px 40px;
-      background: {page_bg};
-      color: {text_col};
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
-      font-size: 16px;
-      line-height: 1.5;
-    }}
-    .readme-box {{
-      max-width: 896px;
-      margin: 0 auto;
-      padding: 32px;
-      border: 1px solid {box_border};
-      border-radius: 6px;
-      background: {page_bg};
-    }}
-    .readme-header {{
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-      margin-bottom: 14px;
-      color: {muted_col};
-    }}
-    a {{ color: {link_col}; text-decoration: none; }}
-    a:hover {{ text-decoration: underline; }}
-    .block {{ margin: 0 0 14px; text-align: center; }}
-    .block img {{ width: 100%; height: auto; display: block; }}
-    .tabs {{
-      margin: 0 0 18px;
-      font-size: 0;
-      line-height: 0;
-    }}
-    .tabs img {{ height: auto; vertical-align: top; }}
-    .card-row {{
-      margin: 0 0 12px;
-      font-size: 0;
-      line-height: 0;
-    }}
-    .card-row img {{ height: auto; vertical-align: top; }}
-    ul {{ margin: 12px 0 18px; padding-left: 24px; }}
-    li {{ margin: 6px 0; font-size: 14.5px; }}
-    code {{
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 85%;
-      padding: 0.15em 0.4em;
-      border-radius: 6px;
-      background: {code_bg};
-    }}
-    details {{ margin: 12px 0; font-size: 14px; }}
-    summary {{ cursor: pointer; margin-bottom: 10px; }}
-    table {{ width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13.5px; }}
-    th, td {{ padding: 6px 10px; border: 1px solid {tbl_border}; text-align: left; }}
-    tbody tr:nth-child(even) {{ background: {tr_alt}; }}
-    .num {{ text-align: right; white-space: nowrap; }}
-    .footer {{ text-align: center; margin-top: 22px; font-size: 12px; color: {muted_col}; }}
-  </style>
-</head>
-<body>
-  <div class="readme-box">
-    <div class="readme-header">{html.escape(data["username"])} / README.md · interactive spreadsheet ({theme})</div>
-    <div class="block"><a href="https://github.com/{data["username"]}?tab=repositories"><img src="{rel_prefix}/hero-{theme}.svg" alt="Hero" /></a></div>
-    <div class="tabs">{tabs_html}</div>
-    <div id="user-content-projects" class="block"><a href="#user-content-projects"><img src="{rel_prefix}/label-projects-{theme}.svg" alt="Projects" /></a></div>
-    {''.join(card_rows_html)}
-    <div id="user-content-stack" class="block" style="margin-top: 16px;"><a href="#user-content-stack"><img src="{rel_prefix}/label-stack-{theme}.svg" alt="Stack" /></a></div>
-    <div class="block"><a href="#user-content-stack"><img src="{rel_prefix}/stack-{theme}.svg" alt="Stack Grid" /></a></div>
-    <div id="user-content-activity" class="block"><a href="#user-content-activity"><img src="{rel_prefix}/label-activity-{theme}.svg" alt="Activity" /></a></div>
-    <div class="block"><a href="https://github.com/{data["username"]}?tab=overview"><img src="{rel_prefix}/contributions-{theme}.svg" alt="Contributions" /></a></div>
-    <ul>{recent_html}</ul>
-    <details>
-      <summary><b>Open full sheet</b> — all {len(all_repos)} public repositories <code>=FILTER(repos, NOT(fork))</code></summary>
-    </details>
-    <details open>
-      <summary><b>Open full sheet</b> — all {len(all_repos)} public repositories <code>=FILTER(repos, NOT(fork))</code></summary>
-      {details_table}
-    </details>
-    <div class="footer">This sheet recalculates daily via GitHub Actions · <a href="mailto:MohammedElansary@proton.me">MohammedElansary@proton.me</a></div>
-  </div>
-</body>
-</html>
-"""
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build interactive light/dark Spreadsheet profile.")
     parser.add_argument("--assets-dir", default="assets/sheet")
     parser.add_argument("--readme", default="README.md")
-    parser.add_argument("--preview-dir", default="preview")
-    parser.add_argument("--no-preview", action="store_true")
     args = parser.parse_args()
 
     username = os.environ.get("GITHUB_USERNAME", "MohammedElansary-dev")
@@ -1312,17 +1408,6 @@ def main() -> None:
         )
 
     readme_path.write_text(build_readme(data, all_repos), encoding="utf-8")
-
-    if not args.no_preview and args.preview_dir and args.preview_dir.lower() != "none":
-        preview_dir = Path(args.preview_dir)
-        if not preview_dir.is_absolute():
-            preview_dir = ROOT_DIR / preview_dir
-        preview_dir.mkdir(parents=True, exist_ok=True)
-        rel_prefix = os.path.relpath(assets_dir, preview_dir).replace("\\", "/")
-        for theme in ("light", "dark"):
-            (preview_dir / f"preview-{theme}.html").write_text(
-                build_preview_html(theme, data, all_repos, rel_prefix), encoding="utf-8"
-            )
 
     print(
         f"Built light/dark sheet assets ({data['total_repos']} repos, "

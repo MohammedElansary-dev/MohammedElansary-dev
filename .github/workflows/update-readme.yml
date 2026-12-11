@@ -24,7 +24,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
           GITHUB_USERNAME: MohammedElansary-dev
-        run: python scripts/build_sheet.py --no-preview
+        run: python scripts/build_sheet.py
 
       - name: Commit and push updates if changed
         run: |
