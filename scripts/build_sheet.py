@@ -23,6 +23,8 @@ MONO_FONT = (
 )
 SANS_FONT = "Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
 
+MOBILE_PROJECT_COUNT = 3
+
 PROJECTS: list[dict[str, str]] = [
     {
         "name": "rip-it",
@@ -45,6 +47,27 @@ PROJECTS: list[dict[str, str]] = [
         "lang": "Python",
         "lang_color": "#3572A5",
         "url": "https://github.com/MohammedElansary-dev/youtube-transcript-clusterer",
+    },
+    {
+        "name": "tradingview-strategy-scraper",
+        "desc": "Chrome MV3 extension that extracts TradingView strategy reports into data.",
+        "lang": "JavaScript",
+        "lang_color": "#f1e05a",
+        "url": "https://github.com/MohammedElansary-dev/tradingview-strategy-scraper",
+    },
+    {
+        "name": "Native_Termux",
+        "desc": "One-script XFCE4 desktop on Android via Termux, with VNC, SSH and audio.",
+        "lang": "Shell",
+        "lang_color": "#89e051",
+        "url": "https://github.com/MohammedElansary-dev/Native_Termux",
+    },
+    {
+        "name": "ExportAsUTF8_ForOldOffice",
+        "desc": "UTF-8 CSV export for Excel 2010 that keeps Arabic text intact.",
+        "lang": "VBA",
+        "lang_color": "#867db1",
+        "url": "https://github.com/MohammedElansary-dev/ExportAsUTF8_ForOldOffice",
     },
 ]
 
@@ -995,61 +1018,75 @@ def render_label(theme: str, tab_name: str, right_hint: str) -> str:
 """
 
 
-def render_card(theme: str, proj: dict[str, str], index: int, stars: int) -> str:
-    """Render a full-width 1000x126 single-row Excel project card SVG."""
+def render_card(
+    theme: str, proj: dict[str, str], index: int, stars: int, bottom_gap: int = 0
+) -> str:
+    """Render a flush 500x170 mini-sheet project card SVG with an 8px inner gutter."""
     p = PALETTES[theme]
-    lines = wrap_lines(proj["desc"], 780, 14.5, is_mono=False, max_lines=1)
-    desc_line = lines[0] if lines else proj["desc"]
+    is_left = index % 2 == 0
+    x0 = 1 if is_left else 8
+    card_w = 491
+    x1 = x0 + card_w
+    svg_h = 170 + bottom_gap
+
+    lines = wrap_lines(proj["desc"], 414, 13, is_mono=False, max_lines=2)
+    desc_svg = "".join(
+        f'<text x="{x0 + 44}" y="{88 + i * 20}" font-family="{SANS_FONT}" font-size="13" fill="{p["muted"]}">{html.escape(line)}</text>'
+        for i, line in enumerate(lines)
+    )
 
     is_demo = bool(proj.get("live"))
     btn_label = "Live demo ↗" if is_demo else "Open ↗"
-    btn_w = 114 if is_demo else 84
-    btn_x = 954 - btn_w
-    btn_y = 82
-    btn_h = 26
+    btn_w = 104 if is_demo else 74
+    btn_x = x0 + 453 - btn_w
+    btn_y = 138
+    btn_h = 22
+    star_x = btn_x - 12
 
-    star_txt = f"★ {stars}"
-    star_w = len(star_txt) * 7.6
-    lang_x = 954 - star_w - 18
-    dot_cx = lang_x - len(proj["lang"]) * 7.6 - 10
+    col_a_end = x0 + 30
+    col_b_split = x0 + 248
+    col_c_start = x0 + 465
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 126" width="1000" height="126" role="img" aria-label="{html.escape(proj['name'])}">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 {svg_h}" width="500" height="{svg_h}" role="img" aria-label="{html.escape(proj['name'])}">
   <defs>
     <clipPath id="sc-clip-{index}-{theme}">
-      <rect x="1" y="1" width="998" height="124" rx="14" />
+      <rect x="{x0}" y="1" width="{card_w}" height="168" rx="14" />
     </clipPath>
   </defs>
   <g clip-path="url(#sc-clip-{index}-{theme})">
-    <rect x="1" y="1" width="998" height="124" rx="14" fill="{p['bg']}" />
-    <rect x="0" y="0" width="1000" height="24" fill="{p['header_bg']}" />
-    <rect x="0" y="24" width="32" height="102" fill="{p['header_bg']}" />
+    <rect x="{x0}" y="1" width="{card_w}" height="168" rx="14" fill="{p['bg']}" />
+    <rect x="{x0}" y="0" width="{card_w}" height="24" fill="{p['header_bg']}" />
+    <rect x="{x0}" y="24" width="30" height="146" fill="{p['header_bg']}" />
 
-    <line x1="32" y1="0" x2="32" y2="126" stroke="{p['grid']}" stroke-width="1" />
-    <line x1="490" y1="0" x2="490" y2="24" stroke="{p['grid']}" stroke-width="1" />
-    <line x1="972" y1="0" x2="972" y2="126" stroke="{p['grid']}" stroke-width="1" />
-    <line x1="0" y1="24" x2="1000" y2="24" stroke="{p['grid']}" stroke-width="1" />
-    <line x1="0" y1="66" x2="1000" y2="66" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="{col_a_end}" y1="0" x2="{col_a_end}" y2="170" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="{col_b_split}" y1="128" x2="{col_b_split}" y2="170" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="{col_c_start}" y1="0" x2="{col_c_start}" y2="170" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="{x0}" y1="24" x2="{x1}" y2="24" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="{x0}" y1="64" x2="{x1}" y2="64" stroke="{p['grid']}" stroke-width="1" />
+    <line x1="{x0}" y1="128" x2="{x1}" y2="128" stroke="{p['grid']}" stroke-width="1" />
 
-    <text x="261" y="16" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">A</text>
-    <text x="731" y="16" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">B</text>
-    <text x="986" y="16" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">C</text>
-    <text x="16" y="49" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">1</text>
-    <text x="16" y="99" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">2</text>
+    <text x="{(col_a_end + col_b_split) / 2:.1f}" y="16" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">A</text>
+    <text x="{(col_b_split + col_c_start) / 2:.1f}" y="16" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">B</text>
+    <text x="{(col_c_start + x1) / 2:.1f}" y="16" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">C</text>
+    <text x="{x0 + 15}" y="49" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">1</text>
+    <text x="{x0 + 15}" y="100" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">2</text>
+    <text x="{x0 + 15}" y="153" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{p['header_text']}">3</text>
 
-    <rect x="32" y="24" width="940" height="42" fill="{p['sel_fill']}" fill-opacity="{p['sel_opacity']}" stroke="{p['accent']}" stroke-width="1.6" />
-    <rect x="969" y="63" width="5" height="5" fill="{p['accent']}" stroke="{p['bg']}" stroke-width="0.8" />
+    <rect x="{col_a_end}" y="24" width="{col_c_start - col_a_end}" height="40" fill="{p['sel_fill']}" fill-opacity="{p['sel_opacity']}" stroke="{p['accent']}" stroke-width="1.6" />
+    <rect x="{col_c_start - 3}" y="61" width="5" height="5" fill="{p['accent']}" stroke="{p['bg']}" stroke-width="0.8" />
+    <text x="{x0 + 44}" y="50" font-family="{SANS_FONT}" font-size="18.5" font-weight="700" fill="{p['text']}">{html.escape(proj['name'])}</text>
 
-    <text x="48" y="51" font-family="{SANS_FONT}" font-size="20" font-weight="700" fill="{p['text']}">{html.escape(proj['name'])}</text>
-    <circle cx="{dot_cx:.1f}" cy="45" r="4" fill="{proj['lang_color']}" />
-    <text x="{lang_x:.1f}" y="49" text-anchor="end" font-family="{MONO_FONT}" font-size="12.5" font-weight="600" fill="{p['text']}">{html.escape(proj['lang'])}</text>
-    <text x="954" y="49" text-anchor="end" font-family="{MONO_FONT}" font-size="12" fill="{p['muted']}">{html.escape(star_txt)}</text>
+    {desc_svg}
 
-    <text x="48" y="100" font-family="{SANS_FONT}" font-size="14.5" fill="{p['muted']}">{html.escape(desc_line)}</text>
+    <text x="{x0 + 44}" y="153" font-family="{MONO_FONT}" font-size="11.5" fill="{p['header_text']}">lang</text>
+    <circle cx="{x0 + 88}" cy="149" r="3.5" fill="{proj['lang_color']}" />
+    <text x="{x0 + 98}" y="153" font-family="{MONO_FONT}" font-size="12" font-weight="600" fill="{p['text']}">{html.escape(proj['lang'])}</text>
 
-    <rect x="{btn_x}" y="{btn_y}" width="{btn_w}" height="{btn_h}" rx="7" fill="{p['btn_bg']}" fill-opacity="{p['btn_fill_opacity']}" stroke="{p['btn_border']}" stroke-width="1" />
-    <text x="{btn_x + btn_w / 2:.1f}" y="99" text-anchor="middle" font-family="{MONO_FONT}" font-size="11.5" font-weight="700" fill="{p['btn_text']}">{html.escape(btn_label)}</text>
+    <text x="{star_x}" y="153" text-anchor="end" font-family="{MONO_FONT}" font-size="11.5" fill="{p['muted']}">★ {stars}</text>
+    <rect x="{btn_x}" y="{btn_y}" width="{btn_w}" height="{btn_h}" rx="6" fill="{p['btn_bg']}" fill-opacity="{p['btn_fill_opacity']}" stroke="{p['btn_border']}" stroke-width="1" />
+    <text x="{btn_x + btn_w / 2:.1f}" y="153" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" font-weight="700" fill="{p['btn_text']}">{html.escape(btn_label)}</text>
   </g>
-  <rect x="1" y="1" width="998" height="124" rx="14" fill="none" stroke="{p['outer_border']}" stroke-width="1.2" />
+  <rect x="{x0}" y="1" width="{card_w}" height="168" rx="14" fill="none" stroke="{p['outer_border']}" stroke-width="1.2" />
 </svg>
 """
 
@@ -1489,9 +1526,12 @@ def render_label_mobile(theme: str, tab_name: str, short_hint: str) -> str:
 """
 
 
-def render_card_mobile(theme: str, proj: dict[str, str], index: int, stars: int) -> str:
+def render_card_mobile(
+    theme: str, proj: dict[str, str], index: int, stars: int, bottom_gap: int = 0
+) -> str:
     """Render a mobile-readable 420x154 Excel project card SVG."""
     p = PALETTES[theme]
+    svg_h = 154 + bottom_gap
     lines = wrap_lines(proj["desc"], 355, 13.5, is_mono=False, max_lines=2)
     desc_svg = "".join(
         f'<text x="40" y="{83 + i * 19}" font-family="{SANS_FONT}" font-size="13.5" fill="{p["muted"]}">{html.escape(line)}</text>'
@@ -1506,7 +1546,7 @@ def render_card_mobile(theme: str, proj: dict[str, str], index: int, stars: int)
     btn_h = 22
     star_x = btn_x - 12
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 154" width="420" height="154" role="img" aria-label="{html.escape(proj['name'])}">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 {svg_h}" width="420" height="{svg_h}" role="img" aria-label="{html.escape(proj['name'])}">
   <defs>
     <clipPath id="m-sc-clip-{index}-{theme}">
       <rect x="1" y="1" width="418" height="152" rx="14" />
@@ -1752,6 +1792,46 @@ def responsive_linked_picture(
     )
 
 
+def desktop_only_linked_picture(
+    href: str, asset_base: str, alt: str, extra_attrs: str = ""
+) -> str:
+    """Emit theme-fragmented links that show on desktop (>600px) and collapse to 0x0 on mobile (<=600px)."""
+    attr_part = f" {extra_attrs}" if extra_attrs else ""
+    href_dark = f"{href}#gh-dark-mode-only" if href else "#gh-dark-mode-only"
+    href_light = f"{href}#gh-light-mode-only" if href else "#gh-light-mode-only"
+    alt_esc = html.escape(alt)
+    return (
+        f'<a href="{href_dark}"><picture>'
+        f'<source media="(max-width: 600px)" srcset="./assets/sheet/empty.svg" width="0" height="0">'
+        f'<img src="./assets/sheet/{asset_base}-dark.svg" alt="{alt_esc}"{attr_part}>'
+        f"</picture></a>"
+        f'<a href="{href_light}"><picture>'
+        f'<source media="(max-width: 600px)" srcset="./assets/sheet/empty.svg" width="0" height="0">'
+        f'<img src="./assets/sheet/{asset_base}-light.svg" alt="{alt_esc}"{attr_part}>'
+        f"</picture></a>"
+    )
+
+
+def mobile_only_linked_picture(
+    href: str, asset_base: str, alt: str, extra_attrs: str = ""
+) -> str:
+    """Emit theme-fragmented links that show on mobile (<=600px) and collapse to 0x0 on desktop (>600px)."""
+    attr_part = f" {extra_attrs}" if extra_attrs else ""
+    href_dark = f"{href}#gh-dark-mode-only" if href else "#gh-dark-mode-only"
+    href_light = f"{href}#gh-light-mode-only" if href else "#gh-light-mode-only"
+    alt_esc = html.escape(alt)
+    return (
+        f'<a href="{href_dark}"><picture>'
+        f'<source media="(min-width: 601px)" srcset="./assets/sheet/empty.svg" width="0" height="0">'
+        f'<img src="./assets/sheet/{asset_base}-mobile-dark.svg" alt="{alt_esc}"{attr_part}>'
+        f"</picture></a>"
+        f'<a href="{href_light}"><picture>'
+        f'<source media="(min-width: 601px)" srcset="./assets/sheet/empty.svg" width="0" height="0">'
+        f'<img src="./assets/sheet/{asset_base}-mobile-light.svg" alt="{alt_esc}"{attr_part}>'
+        f"</picture></a>"
+    )
+
+
 def build_readme(data: dict, all_repos: list[dict[str, str | int]]) -> str:
     """Compose the live interactive GitHub profile README.md."""
     u = data["username"]
@@ -1761,12 +1841,19 @@ def build_readme(data: dict, all_repos: list[dict[str, str | int]]) -> str:
         for key, label, pct, href in TABS
     )
 
-    card_rows = [
-        f'<p align="center">\n'
-        f'  {responsive_linked_picture(proj["url"], f"card-{proj["name"]}", proj["name"], "width=\"100%\"")}\n'
-        f"</p>"
+    desktop_cards_html = "".join(
+        desktop_only_linked_picture(
+            proj["url"], f"card-{proj['name']}", proj["name"], 'width="50%"'
+        )
         for proj in PROJECTS
-    ]
+    )
+    mobile_cards_html = "".join(
+        mobile_only_linked_picture(
+            proj["url"], f"card-{proj['name']}", proj["name"], 'width="100%"'
+        )
+        for proj in PROJECTS[:MOBILE_PROJECT_COUNT]
+    )
+    projects_block = f'<p align="center">\n  {desktop_cards_html}{mobile_cards_html}\n</p>'
 
     recent_lines: list[str] = []
     for item in data["recent"]:
@@ -1801,7 +1888,7 @@ def build_readme(data: dict, all_repos: list[dict[str, str | int]]) -> str:
   {responsive_linked_picture("", "label-projects", "Sheet: Projects", 'width="100%"')}
 </p>
 
-{chr(10).join(card_rows)}
+{projects_block}
 
 <a id="stack"></a>
 
@@ -1858,6 +1945,11 @@ def main() -> None:
     if not readme_path.is_absolute():
         readme_path = ROOT_DIR / readme_path
 
+    (assets_dir / "empty.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1" width="0" height="0"></svg>\n',
+        encoding="utf-8",
+    )
+
     for theme in ("light", "dark"):
         (assets_dir / f"hero-{theme}.svg").write_text(render_hero(theme, data), encoding="utf-8")
         (assets_dir / f"hero-mobile-{theme}.svg").write_text(
@@ -1868,10 +1960,12 @@ def main() -> None:
                 render_tab(theme, key, label, pct, idx), encoding="utf-8"
             )
         (assets_dir / f"label-projects-{theme}.svg").write_text(
-            render_label(theme, "Sheet: Projects", "A1:C2 · 3 workbooks"), encoding="utf-8"
+            render_label(theme, "Sheet: Projects", f"A1:C3 · {len(PROJECTS)} workbooks"),
+            encoding="utf-8",
         )
         (assets_dir / f"label-projects-mobile-{theme}.svg").write_text(
-            render_label_mobile(theme, "Sheet: Projects", "3 workbooks"), encoding="utf-8"
+            render_label_mobile(theme, "Sheet: Projects", f"{MOBILE_PROJECT_COUNT} featured"),
+            encoding="utf-8",
         )
         (assets_dir / f"label-stack-{theme}.svg").write_text(
             render_label(theme, "Sheet: Stack", "4 categories · 17 tools"), encoding="utf-8"
@@ -1888,12 +1982,17 @@ def main() -> None:
         )
         for idx, proj in enumerate(PROJECTS):
             stars = data["stars_by_name"].get(proj["name"], 0)
+            desktop_gap = 10 if idx < len(PROJECTS) - 2 else 0
             (assets_dir / f"card-{proj['name']}-{theme}.svg").write_text(
-                render_card(theme, proj, idx, stars), encoding="utf-8"
+                render_card(theme, proj, idx, stars, bottom_gap=desktop_gap),
+                encoding="utf-8",
             )
-            (assets_dir / f"card-{proj['name']}-mobile-{theme}.svg").write_text(
-                render_card_mobile(theme, proj, idx, stars), encoding="utf-8"
-            )
+            if idx < MOBILE_PROJECT_COUNT:
+                mobile_gap = 10 if idx < MOBILE_PROJECT_COUNT - 1 else 0
+                (assets_dir / f"card-{proj['name']}-mobile-{theme}.svg").write_text(
+                    render_card_mobile(theme, proj, idx, stars, bottom_gap=mobile_gap),
+                    encoding="utf-8",
+                )
         (assets_dir / f"stack-{theme}.svg").write_text(
             render_stack(theme, icons), encoding="utf-8"
         )
