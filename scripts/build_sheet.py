@@ -13,6 +13,7 @@ import sys
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT_DIR = SCRIPT_DIR.parent
 META_PATH = ROOT_DIR / "data" / "profile_meta.json"
+CALENDAR_CACHE_PATH = ROOT_DIR / "data" / "calendar_cache.json"
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
@@ -125,6 +126,118 @@ LEVEL_ORDER = [
 ]
 
 
+def fetch_private_commit_counts(
+    token: str, viewer_id: str, since_iso: str
+) -> dict[str, int]:
+    """Count viewer-authored commits across non-fork private repos since since_iso."""
+    counts: dict[str, int] = {}
+    private_repos: list[tuple[str, str]] = []
+    repo_cursor: str | None = None
+
+    while True:
+        repo_q = json.dumps(
+            {
+                "query": (
+                    "query($cursor:String){viewer{repositories(first:100,after:$cursor,"
+                    "affiliations:[OWNER,COLLABORATOR]){nodes{name owner{login} isPrivate "
+                    "isFork defaultBranchRef{name}} pageInfo{hasNextPage endCursor}}}}"
+                ),
+                "variables": {"cursor": repo_cursor},
+            }
+        ).encode("utf-8")
+        res = api_request("https://api.github.com/graphql", token, data=repo_q)
+        if not isinstance(res, dict):
+            break
+        conn = (res.get("data", {}).get("viewer") or {}).get("repositories") or {}
+        for node in conn.get("nodes") or []:
+            if (
+                node.get("isPrivate")
+                and not node.get("isFork")
+                and node.get("defaultBranchRef")
+            ):
+                owner = (node.get("owner") or {}).get("login")
+                name = node.get("name")
+                if owner and name:
+                    private_repos.append((owner, name))
+        page = conn.get("pageInfo") or {}
+        if not page.get("hasNextPage"):
+            break
+        repo_cursor = page.get("endCursor")
+
+    for owner, name in private_repos:
+        cursor: str | None = None
+        for _ in range(20):
+            hist_q = json.dumps(
+                {
+                    "query": (
+                        "query($owner:String!,$name:String!,$cursor:String,$since:GitTimestamp!,$vid:ID!){"
+                        "repository(owner:$owner,name:$name){defaultBranchRef{target{... on Commit{"
+                        "history(first:100,after:$cursor,since:$since,author:{id:$vid}){"
+                        "nodes{committedDate} pageInfo{hasNextPage endCursor}}}}}}}"
+                    ),
+                    "variables": {
+                        "owner": owner,
+                        "name": name,
+                        "cursor": cursor,
+                        "since": since_iso,
+                        "vid": viewer_id,
+                    },
+                }
+            ).encode("utf-8")
+            hres = api_request("https://api.github.com/graphql", token, data=hist_q)
+            if not isinstance(hres, dict):
+                break
+            target = (
+                ((hres.get("data", {}).get("repository") or {}).get("defaultBranchRef") or {}).get(
+                    "target"
+                )
+                or {}
+            )
+            hist = target.get("history") or {}
+            for node in hist.get("nodes") or []:
+                cdate = str(node.get("committedDate") or "")[:10]
+                if len(cdate) == 10:
+                    counts[cdate] = counts.get(cdate, 0) + 1
+            page = hist.get("pageInfo") or {}
+            if not page.get("hasNextPage"):
+                break
+            cursor = page.get("endCursor")
+
+    return counts
+
+
+def assign_contribution_levels(weeks: list[dict]) -> tuple[int, int, int]:
+    """Recompute quartile contributionLevel values and summary stats across weeks."""
+    all_days = [d for w in weeks for d in (w.get("contributionDays") or [])]
+    counts = [int(d.get("contributionCount", 0)) for d in all_days]
+    nz = sorted(c for c in counts if c > 0)
+
+    if nz:
+        q1 = nz[int(0.25 * (len(nz) - 1))]
+        q2 = nz[int(0.50 * (len(nz) - 1))]
+        q3 = nz[int(0.75 * (len(nz) - 1))]
+    else:
+        q1 = q2 = q3 = 0
+
+    for d in all_days:
+        c = int(d.get("contributionCount", 0))
+        if c <= 0:
+            d["contributionLevel"] = "NONE"
+        elif c <= q1:
+            d["contributionLevel"] = "FIRST_QUARTILE"
+        elif c <= q2:
+            d["contributionLevel"] = "SECOND_QUARTILE"
+        elif c <= q3:
+            d["contributionLevel"] = "THIRD_QUARTILE"
+        else:
+            d["contributionLevel"] = "FOURTH_QUARTILE"
+
+    total = sum(counts)
+    active_days = len(nz)
+    best_day = max(counts, default=0)
+    return total, active_days, best_day
+
+
 def fetch_extended_data(username: str, token: str | None) -> dict:
     """Fetch public profile data plus total repo count (with metadata fallback) and 365d calendar."""
     data = fetch_github_data(username, token)
@@ -137,15 +250,19 @@ def fetch_extended_data(username: str, token: str | None) -> dict:
         except Exception:
             private_repos = 0
 
+    is_user_token = False
+    viewer_id: str | None = None
     if token:
         try:
             viewer_q = json.dumps(
-                {"query": "query { viewer { login repositories(ownerAffiliations: OWNER) { totalCount } } }"}
+                {"query": "query { viewer { id login repositories(ownerAffiliations: OWNER) { totalCount } } }"}
             ).encode("utf-8")
             viewer_res = api_request("https://api.github.com/graphql", token, data=viewer_q)
             if isinstance(viewer_res, dict):
                 viewer = viewer_res.get("data", {}).get("viewer") or {}
                 if str(viewer.get("login", "")).lower() == username.lower():
+                    is_user_token = True
+                    viewer_id = viewer.get("id")
                     total_count = int(viewer["repositories"]["totalCount"])
                     private_repos = max(0, total_count - int(data["public_repos"]))
                     META_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -159,7 +276,15 @@ def fetch_extended_data(username: str, token: str | None) -> dict:
     data["private_repos"] = private_repos
     data["total_repos"] = int(data["public_repos"]) + private_repos
 
-    # Fetch 53-week contribution calendar
+    cached_counts: dict[str, int] = {}
+    if CALENDAR_CACHE_PATH.exists():
+        try:
+            raw_cache = json.loads(CALENDAR_CACHE_PATH.read_text(encoding="utf-8"))
+            if isinstance(raw_cache, dict):
+                cached_counts = {str(k): max(0, int(v)) for k, v in raw_cache.items()}
+        except Exception:
+            cached_counts = {}
+
     calendar: dict = {
         "totalContributions": 0,
         "weeks": [{"contributionDays": []} for _ in range(53)],
@@ -172,6 +297,7 @@ def fetch_extended_data(username: str, token: str | None) -> dict:
                 {
                     "query": (
                         "query($login:String!){user(login:$login){contributionsCollection{"
+                        "restrictedContributionsCount "
                         "contributionCalendar{totalContributions weeks{contributionDays{"
                         "date contributionCount contributionLevel}}}}}}"
                     ),
@@ -180,18 +306,52 @@ def fetch_extended_data(username: str, token: str | None) -> dict:
             ).encode("utf-8")
             cal_res = api_request("https://api.github.com/graphql", token, data=cal_q)
             if isinstance(cal_res, dict):
-                cal = (
-                    cal_res.get("data", {})
-                    .get("user", {})
-                    .get("contributionsCollection", {})
-                    .get("contributionCalendar")
-                )
+                cc = (cal_res.get("data", {}).get("user", {}) or {}).get(
+                    "contributionsCollection"
+                ) or {}
+                cal = cc.get("contributionCalendar")
+                restricted_count = int(cc.get("restrictedContributionsCount") or 0)
                 if cal:
                     weeks = cal.get("weeks") or []
                     all_days = [d for w in weeks for d in (w.get("contributionDays") or [])]
-                    active_days = sum(1 for d in all_days if int(d.get("contributionCount", 0)) > 0)
-                    best_day = max((int(d.get("contributionCount", 0)) for d in all_days), default=0)
-                    total_contribs = int(cal.get("totalContributions", 0))
+                    first_date = str(all_days[0].get("date") or "") if all_days else ""
+                    since_iso = f"{first_date}T00:00:00Z" if first_date else ""
+
+                    if is_user_token and viewer_id and restricted_count == 0 and since_iso:
+                        priv_counts = fetch_private_commit_counts(token, viewer_id, since_iso)
+                        for d in all_days:
+                            dt = str(d.get("date") or "")
+                            d["contributionCount"] = int(d.get("contributionCount", 0)) + priv_counts.get(dt, 0)
+                        merged_cache = {
+                            str(d["date"]): int(d["contributionCount"])
+                            for d in all_days
+                            if d.get("date") and int(d.get("contributionCount", 0)) > 0
+                        }
+                        CALENDAR_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+                        CALENDAR_CACHE_PATH.write_text(
+                            json.dumps(dict(sorted(merged_cache.items())), indent=2) + "\n",
+                            encoding="utf-8",
+                        )
+                    elif restricted_count > 0:
+                        merged_cache = {
+                            str(d["date"]): int(d["contributionCount"])
+                            for d in all_days
+                            if d.get("date") and int(d.get("contributionCount", 0)) > 0
+                        }
+                        CALENDAR_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+                        CALENDAR_CACHE_PATH.write_text(
+                            json.dumps(dict(sorted(merged_cache.items())), indent=2) + "\n",
+                            encoding="utf-8",
+                        )
+                    else:
+                        for d in all_days:
+                            dt = str(d.get("date") or "")
+                            d["contributionCount"] = max(
+                                int(d.get("contributionCount", 0)),
+                                cached_counts.get(dt, 0),
+                            )
+
+                    total_contribs, active_days, best_day = assign_contribution_levels(weeks)
                     calendar = {
                         "totalContributions": total_contribs,
                         "weeks": weeks,
@@ -1104,6 +1264,7 @@ def main() -> None:
     parser.add_argument("--assets-dir", default="assets/sheet")
     parser.add_argument("--readme", default="README.md")
     parser.add_argument("--preview-dir", default="preview")
+    parser.add_argument("--no-preview", action="store_true")
     args = parser.parse_args()
 
     username = os.environ.get("GITHUB_USERNAME", "MohammedElansary-dev")
@@ -1152,7 +1313,7 @@ def main() -> None:
 
     readme_path.write_text(build_readme(data, all_repos), encoding="utf-8")
 
-    if args.preview_dir:
+    if not args.no_preview and args.preview_dir and args.preview_dir.lower() != "none":
         preview_dir = Path(args.preview_dir)
         if not preview_dir.is_absolute():
             preview_dir = ROOT_DIR / preview_dir
