@@ -47,8 +47,8 @@
 
 | # | Repository | Lang | ★ | Updated | What it does |
 | ---: | :--- | :--- | ---: | :--- | :--- |
-| 1 | [**rip-it**](https://github.com/MohammedElansary-dev/rip-it) | `TypeScript` | 1 | 2026-12-11 | Offline Android speech-to-text app — share any video or audio link and get a transcript o… |
-| 2 | [**tradingview-strategy-scraper**](https://github.com/MohammedElansary-dev/tradingview-strategy-scraper) | `JavaScript` | 0 | 2026-11-14 | Chrome Extension (Manifest V3) for extracting and structuring TradingView strategy data. |
+| 1 | [**rip-it**](https://github.com/MohammedElansary-dev/rip-it) | `TypeScript` | 5 | 2026-12-12 | Offline Android speech-to-text app — share any video or audio link and get a transcript o… |
+| 2 | [**tradingview-strategy-scraper**](https://github.com/MohammedElansary-dev/tradingview-strategy-scraper) | `JavaScript` | 1 | 2026-11-14 | Chrome Extension (Manifest V3) for extracting and structuring TradingView strategy data. |
 | 3 | [**youtube-transcript-clusterer**](https://github.com/MohammedElansary-dev/youtube-transcript-clusterer) | `Python` | 0 | 2026-11-14 | Automated pipeline for batch-harvesting YouTube transcripts and LLM intelligence clusteri… |
 | 4 | [**fab-firefox-auto-claimer**](https://github.com/MohammedElansary-dev/fab-firefox-auto-claimer) | `JavaScript` | 0 | 2026-11-14 | Firefox WebExtension (Manifest V3) automating free asset claiming on Fab.com. |
 | 5 | [**amazon-extractor-extension**](https://github.com/MohammedElansary-dev/amazon-extractor-extension) | `JavaScript` | 0 | 2026-11-14 | Chrome Extension (Manifest V3) extracting Amazon search results into Markdown for LLMs. |
