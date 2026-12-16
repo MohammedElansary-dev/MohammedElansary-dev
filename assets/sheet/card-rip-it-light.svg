@@ -33,7 +33,7 @@
     <circle cx="89" cy="149" r="3.5" fill="#3178c6" />
     <text x="99" y="153" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="600" fill="#1f2328">TypeScript</text>
 
-    <text x="368" y="153" text-anchor="end" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#605e5c">★ 5</text>
+    <text x="368" y="153" text-anchor="end" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#605e5c">★ 6</text>
     <rect x="380" y="138" width="74" height="22" rx="6" fill="#107c41" fill-opacity="1" stroke="#107c41" stroke-width="1" />
     <text x="417.0" y="153" text-anchor="middle" font-family="ui-monospace, 'Cascadia Code', 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="700" fill="#ffffff">Open ↗</text>
   </g>
